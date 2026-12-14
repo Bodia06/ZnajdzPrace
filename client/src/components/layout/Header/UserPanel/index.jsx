@@ -30,14 +30,16 @@ export default function UserPanel({ onSignOut, onNavigate }) {
 					</RoleGate>
 				))}
 				{secondary.map((item) => (
-					<li key={item.id}>
-						<NavLink
-							href={item.link}
-							name={item.name}
-							onClick={onNavigate}
-							className='min-h-14 w-full justify-center border-b border-foreground/5 py-4 text-base'
-						/>
-					</li>
+					<RoleGate key={item.id} role={item.role}>
+						<li>
+							<NavLink
+								href={item.link}
+								name={item.name}
+								onClick={onNavigate}
+								className='min-h-14 w-full justify-center border-b border-foreground/5 py-4 text-base'
+							/>
+						</li>
+					</RoleGate>
 				))}
 				<li className='pt-3'>
 					<button

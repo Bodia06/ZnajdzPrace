@@ -7,6 +7,7 @@ import { describeRoute, validator } from 'hono-openapi'
 import { DatabaseError } from 'pg'
 import { createAuthToken, revokeAuthToken, verifyAuthToken } from '../auth/jwt.js'
 import { hashPassword, verifyPassword } from '../auth/password.js'
+import { sessionCookie, sessionCookieOptions } from '../auth/session.js'
 import { clientOrigins } from '../config.js'
 import { db } from '../db/index.js'
 import { users } from '../db/schema.js'
@@ -19,8 +20,6 @@ const authBodyLimit = bodyLimit({
 	onError: (c) => c.json({ error: 'Request body is too large' }, 413)
 })
 const dummyPasswordHash = await hashPassword(randomBytes(32).toString('hex'))
-const sessionCookie = '__Host-session'
-const sessionCookieOptions = { path: '/', httpOnly: true, secure: true, sameSite: 'Lax' } as const
 
 authRoutes.post(
 	'/register',
@@ -60,7 +59,6 @@ authRoutes.post(
 				return c.json({ error: 'Email already registered' }, 409)
 			}
 
-			// Drizzle query errors can include the password hash in their parameters.
 			console.error('Failed to save the registered account')
 			return c.json({ error: 'Internal server error' }, 500)
 		}

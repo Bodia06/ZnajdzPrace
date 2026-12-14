@@ -1,15 +1,19 @@
 'use client'
 
-import { useState } from 'react'
 import HeartIcon from '@/components/ui/icons/HeartIcon'
+import useFavorites from '@/hooks/offers/useFavorites'
 
-export default function FavoriteButton({ initial, addLabel, removeLabel }) {
-	const [active, setActive] = useState(initial)
+export default function FavoriteButton({ offerId, addLabel, removeLabel }) {
+	const { isFavorite, toggle, canFavorite } = useFavorites()
+	const active = isFavorite(offerId)
+
+	if (!canFavorite) return null
 
 	return (
 		<button
 			type='button'
-			onClick={() => setActive((current) => !current)}
+			onClick={() => toggle(offerId)}
+			aria-pressed={active}
 			aria-label={active ? removeLabel : addLabel}
 			className={`flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full ring-1 transition active:scale-90 ${
 				active

@@ -4,6 +4,7 @@ import { clientOrigins } from './config.js'
 import { registerDocs } from './docs.js'
 import { errorHandler } from './middleware/error-handler.js'
 import { authRoutes } from './routes/auth.js'
+import { favoritesRoutes } from './routes/favorites.js'
 import { healthRoutes } from './routes/health.js'
 import { offersRoutes } from './routes/offers.js'
 
@@ -15,6 +16,7 @@ app.use('*', cors({
 }))
 
 app.route('/auth', authRoutes)
+app.route('/favorites', favoritesRoutes)
 app.route('/health', healthRoutes)
 app.route('/offers', offersRoutes)
 registerDocs(app)
