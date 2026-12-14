@@ -34,7 +34,7 @@ export const toggleFavorite = createAsyncThunk(
 
 const favoritesSlice = createSlice({
 	name: 'favorites',
-	initialState: { ownerId: null, ids: [], error: null },
+	initialState: { ownerId: null, ids: [], error: null, pending: 0 },
 	reducers: {
 		favoritesLoaded(state, { payload }) {
 			state.ownerId = payload.ownerId
@@ -49,8 +49,18 @@ const favoritesSlice = createSlice({
 	},
 	extraReducers: (builder) => {
 		builder
+			.addCase(toggleFavorite.pending, (state) => {
+				state.pending += 1
+			})
+			.addCase(toggleFavorite.fulfilled, (state) => {
+				state.pending = Math.max(0, state.pending - 1)
+			})
+			.addCase(toggleFavorite.rejected, (state) => {
+				state.pending = Math.max(0, state.pending - 1)
+			})
 			.addCase(fetchFavorites.fulfilled, (state, { payload }) => {
 				if (!payload) return
+				if (state.pending > 0 && state.ownerId === payload.ownerId) return
 				state.ownerId = payload.ownerId
 				state.ids = payload.ids
 				state.error = null

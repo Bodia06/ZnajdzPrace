@@ -2,6 +2,7 @@ export const LINKS = {
 	HOME: '/',
 	OFFERS: '/offers',
 	OFFER_NEW: '/offers/new',
+	OFFERS_MINE: '/offers/mine',
 	FAVORITES: '/favorites',
 	ANALYSIS: '/analysis-cv',
 	GENERATOR: '/generator',

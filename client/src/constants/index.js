@@ -30,6 +30,7 @@ export * from './offers/results'
 export * from './offers/details'
 export * from './offers/create'
 export * from './offers/favorites'
+export * from './offers/mine'
 
 export * from './generator/ids'
 export * from './generator/layout'

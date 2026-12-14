@@ -2,14 +2,26 @@ import { and, desc, DrizzleQueryError, eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { describeRoute, validator } from 'hono-openapi'
 import { DatabaseError } from 'pg'
-import { requireCandidate, type CandidateEnv } from '../auth/require-candidate.js'
+import { requireCandidate, type AuthEnv } from '../auth/require-role.js'
 import { db } from '../db/index.js'
-import { favorites } from '../db/schema.js'
+import { favorites, offers } from '../db/schema.js'
+import { events, FAVORITES_CHANGED, MY_OFFERS_CHANGED } from '../events.js'
 import { favoriteParamsSchema } from '../schemas/favorites.js'
+import { streamUserEvents } from '../sse.js'
 
-export const favoritesRoutes = new Hono<CandidateEnv>()
+export const favoritesRoutes = new Hono<AuthEnv>()
 
 favoritesRoutes.use('*', requireCandidate)
+
+async function notifyChanged(userId: string, offerId: string) {
+	events.emit(FAVORITES_CHANGED, userId)
+
+	const [offer] = await db
+		.select({ ownerId: offers.ownerId })
+		.from(offers)
+		.where(eq(offers.id, offerId))
+	if (offer) events.emit(MY_OFFERS_CHANGED, offer.ownerId)
+}
 
 favoritesRoutes.get(
 	'/',
@@ -30,6 +42,17 @@ favoritesRoutes.get(
 
 		return c.json(rows.map((row) => row.offerId))
 	}
+)
+
+favoritesRoutes.get(
+	'/stream',
+	describeRoute({
+		summary: 'Subscribe to changes of the signed-in candidate’s favorites',
+		description:
+			'Server-Sent Events stream. Emits `favorites-changed` when the favorites change, for example from another device; clients should refetch the list.',
+		responses: { 200: { description: 'text/event-stream' } }
+	}),
+	(c) => streamUserEvents(c, FAVORITES_CHANGED, c.get('userId'))
 )
 
 favoritesRoutes.put(
@@ -64,6 +87,7 @@ favoritesRoutes.put(
 			throw error
 		}
 
+		await notifyChanged(c.get('userId'), offerId)
 		return c.body(null, 204)
 	}
 )
@@ -90,6 +114,7 @@ favoritesRoutes.delete(
 			.delete(favorites)
 			.where(and(eq(favorites.userId, c.get('userId')), eq(favorites.offerId, offerId)))
 
+		await notifyChanged(c.get('userId'), offerId)
 		return c.body(null, 204)
 	}
 )

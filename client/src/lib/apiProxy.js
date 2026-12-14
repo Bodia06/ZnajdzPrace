@@ -42,7 +42,8 @@ export function createApiProxy(prefix) {
 				headers,
 				body: request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.text(),
 				redirect: 'manual',
-				cache: 'no-store'
+				cache: 'no-store',
+				signal: request.signal
 			})
 		} catch {
 			return Response.json({ error: 'Server is unreachable' }, { status: 502 })

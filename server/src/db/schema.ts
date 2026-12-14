@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { date, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import { boolean, date, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 
 export const userRole = pgEnum('user_role', ['candidate', 'employer'])
 
@@ -32,6 +32,7 @@ export type OfferSkill = { name: string; required: boolean; years?: number }
 
 export const offers = pgTable('offers', {
 	id: uuid().defaultRandom().primaryKey(),
+	ownerId: uuid('owner_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
 	title: text().notNull(),
 	company: text().notNull(),
 	description: text().notNull(),
@@ -53,8 +54,9 @@ export const offers = pgTable('offers', {
 	benefits: text().array().notNull().default([]),
 	recruitment: text().array().notNull().default([]),
 	skills: jsonb().$type<OfferSkill[]>().notNull().default([]),
+	hidden: boolean().notNull().default(false),
 	createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
-})
+}, (table) => [index('offers_owner_created_idx').on(table.ownerId, table.createdAt)])
 
 export const favorites = pgTable(
 	'favorites',

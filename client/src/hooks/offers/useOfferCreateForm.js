@@ -10,7 +10,7 @@ import {
 	OFFER_CREATE_STEPS
 } from '@/constants'
 import { getOfferFieldError, toOfferPayload } from '@/lib/offerForm'
-import { createOffer } from '@/services/api/offers'
+import { createOffer, updateOffer } from '@/services/api/offers'
 import { findCityCoordinates } from '@/services/sources/geocoding'
 import { validate } from '@/utils/validation'
 import { createOfferSchema } from '@/utils/validation/offers'
@@ -20,11 +20,11 @@ const toggleItem = (list, value) =>
 
 const stepOfField = (name) => OFFER_CREATE_STEPS.find((step) => step.fields.includes(name))?.id
 
-export default function useOfferCreateForm() {
+export default function useOfferCreateForm({ offerId, initialValues } = {}) {
 	const router = useRouter()
-	const [values, setValues] = useState(OFFER_CREATE_INITIAL_VALUES)
+	const [values, setValues] = useState(initialValues ?? OFFER_CREATE_INITIAL_VALUES)
 	const [stepIndex, setStepIndex] = useState(0)
-	const [furthest, setFurthest] = useState(0)
+	const [furthest, setFurthest] = useState(offerId ? OFFER_CREATE_STEPS.length - 1 : 0)
 	const [attempted, setAttempted] = useState({})
 	const [error, setError] = useState(null)
 	const [status, setStatus] = useState(FORM_STATUS.idle)
@@ -90,8 +90,14 @@ export default function useOfferCreateForm() {
 		setError(null)
 		try {
 			const coordinates = await findCityCoordinates(data.location)
-			const { id } = await createOffer({ ...data, ...coordinates })
-			router.push(`${LINKS.OFFERS}/${id}`)
+			const payload = { ...data, ...coordinates }
+			if (offerId) {
+				await updateOffer(offerId, payload)
+				router.push(LINKS.OFFERS_MINE)
+			} else {
+				const { id } = await createOffer(payload)
+				router.push(`${LINKS.OFFERS}/${id}`)
+			}
 		} catch (requestError) {
 			setError(requestError.isNetwork ? 'unreachable' : 'server')
 			setStatus(FORM_STATUS.failed)

@@ -28,6 +28,27 @@ export function toOfferPayload(values) {
 	})
 }
 
+export const toOfferFormValues = (offer) => ({
+	title: offer.title,
+	company: offer.company,
+	location: offer.location,
+	description: offer.description,
+	requirements: offer.requirements,
+	contracts: offer.contracts,
+	mode: offer.mode ?? '',
+	levels: offer.levels,
+	workload: offer.workload ?? '',
+	salaryFrom: offer.salaryFrom == null ? '' : String(offer.salaryFrom),
+	salaryTo: offer.salaryTo == null ? '' : String(offer.salaryTo),
+	salaryContract: offer.salaryContract ?? '',
+	validUntil: offer.validUntil ?? '',
+	skills: offer.skills.map((skill) => skill.name),
+	duties: offer.duties,
+	benefits: offer.benefits,
+	recruitment: offer.recruitment,
+	tags: offer.tags
+})
+
 export const isEmptyValue = (value) =>
 	Array.isArray(value) ? value.length === 0 : !String(value).trim()
 

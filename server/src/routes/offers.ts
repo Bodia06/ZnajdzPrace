@@ -1,11 +1,11 @@
-import { desc, eq } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { streamSSE } from 'hono/streaming'
 import { describeRoute, validator } from 'hono-openapi'
 import { db } from '../db/index.js'
 import { offers } from '../db/schema.js'
 import { events, OFFERS_CHANGED } from '../events.js'
-import { createOfferSchema, offerParamsSchema } from '../schemas/offers.js'
+import { offerParamsSchema } from '../schemas/offers.js'
 
 export const offersRoutes = new Hono()
 
@@ -14,7 +14,7 @@ offersRoutes.get(
 	describeRoute({
 		summary: 'List job offers',
 		responses: {
-			200: { description: 'Stored offers, newest first. Returns an empty array when no offers exist.' },
+			200: { description: 'Visible offers, newest first. Returns an empty array when no offers exist.' },
 			500: { description: 'Could not read offers from the database.' }
 		}
 	}),
@@ -35,6 +35,7 @@ offersRoutes.get(
 				createdAt: offers.createdAt
 			})
 			.from(offers)
+			.where(eq(offers.hidden, false))
 			.orderBy(desc(offers.createdAt), desc(offers.id))
 
 		return c.json(result)
@@ -91,39 +92,13 @@ offersRoutes.get(
 	}),
 	async (c) => {
 		const { id } = c.req.valid('param')
-		const [offer] = await db.select().from(offers).where(eq(offers.id, id))
+		const [offer] = await db
+			.select()
+			.from(offers)
+			.where(and(eq(offers.id, id), eq(offers.hidden, false)))
 
 		if (!offer) return c.json({ error: 'Offer not found' }, 404)
 
 		return c.json(offer)
-	}
-)
-
-offersRoutes.post(
-	'/',
-	describeRoute({
-		summary: 'Create a job offer',
-		description:
-			'Public in M1. Salary is gross PLN per month. Optional: address, coordinates (both or none), salary, validUntil and the list fields.',
-		responses: {
-			201: { description: 'Offer created. Returns its id.' },
-			400: { description: 'Invalid JSON or offer data.' },
-			500: { description: 'Could not save the offer.' }
-		}
-	}),
-	validator('json', createOfferSchema, (result, c) => {
-		if (!result.success) {
-			return c.json({ error: 'Invalid offer data', details: result.error }, 400)
-		}
-	}),
-	async (c) => {
-		const [offer] = await db
-			.insert(offers)
-			.values(c.req.valid('json'))
-			.returning({ id: offers.id })
-
-		events.emit(OFFERS_CHANGED)
-
-		return c.json(offer, 201)
 	}
 )

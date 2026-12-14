@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import RoleGate from '@/components/features/auth/RoleGate'
 import UserMenuTile from '@/components/layout/Header/UserMenu/UserMenuTile'
+import BriefcaseIcon from '@/components/ui/icons/BriefcaseIcon'
 import HeartIcon from '@/components/ui/icons/HeartIcon'
 import LogoutIcon from '@/components/ui/icons/LogoutIcon'
 import PlusIcon from '@/components/ui/icons/PlusIcon'
@@ -9,6 +10,7 @@ import { LOGOUT_LABEL, USER_MENU } from '@/constants'
 
 const ITEM_ICONS = {
 	'offer-new': <PlusIcon className='size-4' />,
+	'offers-mine': <BriefcaseIcon className='size-4' />,
 	favorites: <HeartIcon className='size-4' />,
 	settings: <SettingsIcon className='size-4' />
 }

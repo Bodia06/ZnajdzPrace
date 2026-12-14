@@ -1,7 +1,26 @@
 import { API_URL } from '@/config'
 import { HTTP_STATUS } from '@/constants'
 import { api, ApiError } from './client'
-import { createOfferSchema, offerListItemSchema, offerSchema } from '@/utils/validation/offers'
+import { listen } from './events'
+import {
+	createOfferSchema,
+	myOffersSchema,
+	offerListItemSchema,
+	offerSchema
+} from '@/utils/validation/offers'
+
+const myOffersApi = (path = '', options) => api(`/api/my-offers${path}`, { baseUrl: '', ...options })
+
+function parseOfferPayload(payload) {
+	const result = createOfferSchema.safeParse(payload)
+	if (!result.success)
+		throw new ApiError('Invalid offer data', {
+			status: HTTP_STATUS.badRequest,
+			details: result.error.issues
+		})
+
+	return result.data
+}
 
 const invalidResponse = (error) =>
 	new ApiError('Unexpected response from the server', {
@@ -32,20 +51,34 @@ export async function getOffer(id, options) {
 	return result.data
 }
 
-export async function createOffer(payload) {
-	const result = createOfferSchema.safeParse(payload)
-	if (!result.success)
-		throw new ApiError('Invalid offer data', {
-			status: HTTP_STATUS.badRequest,
-			details: result.error.issues
-		})
+export const createOffer = (payload) =>
+	myOffersApi('', { method: 'POST', body: parseOfferPayload(payload) })
 
-	return api('/offers', { method: 'POST', body: result.data })
+export const updateOffer = (id, payload) =>
+	myOffersApi(`/${encodeURIComponent(id)}`, { method: 'PUT', body: parseOfferPayload(payload) })
+
+export async function getMyOffers(page, options) {
+	const result = myOffersSchema.safeParse(await myOffersApi(`?page=${page}`, options))
+	if (!result.success) throw invalidResponse(result.error)
+
+	return result.data
 }
 
-export function subscribeToOffers(onChange) {
-	const source = new EventSource(`${API_URL}/offers/stream`)
+export async function getMyOffer(id, options) {
+	const result = offerSchema.safeParse(await myOffersApi(`/${encodeURIComponent(id)}`, options))
+	if (!result.success) throw invalidResponse(result.error)
 
-	source.addEventListener('offers-changed', onChange)
-	return () => source.close()
+	return result.data
 }
+
+export const setOfferHidden = (id, hidden) =>
+	myOffersApi(`/${encodeURIComponent(id)}/visibility`, { method: 'PATCH', body: { hidden } })
+
+export const deleteOffer = (id) =>
+	myOffersApi(`/${encodeURIComponent(id)}`, { method: 'DELETE' })
+
+export const subscribeToOffers = (onChange) =>
+	listen(`${API_URL}/offers/stream`, 'offers-changed', onChange)
+
+export const subscribeToMyOffers = (onChange) =>
+	listen('/api/my-offers/stream', 'my-offers-changed', onChange)

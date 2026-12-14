@@ -16,6 +16,27 @@ export function getPageRange(total, current, siblings) {
 	return [1, GAP, ...range(current - siblings, current + siblings), GAP, total]
 }
 
+export function parsePageParam(params = {}, name) {
+	const value = [params[name]].flat()[0]
+	return /^\d+$/.test(value ?? '') ? Math.max(1, Number(value)) : 1
+}
+
+export function buildPagination(page, totalPages, hrefTo) {
+	const toItems = (pageRange) =>
+		pageRange.map((item, index) =>
+			isGap(item)
+				? { gap: true, key: `gap-${index}` }
+				: { number: item, key: item, href: hrefTo(item), current: item === page }
+		)
+
+	return {
+		pages: toItems(getPageRange(totalPages, page, 1)),
+		compactPages: toItems(getPageRange(totalPages, page, 0)),
+		prevHref: page > 1 ? hrefTo(page - 1) : null,
+		nextHref: page < totalPages ? hrefTo(page + 1) : null
+	}
+}
+
 export function paginate(items, requestedPage, pageSize) {
 	const totalPages = getTotalPages(items.length, pageSize)
 	const page = Math.min(requestedPage, totalPages)
