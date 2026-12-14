@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { date, doublePrecision, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import { date, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 
 export const userRole = pgEnum('user_role', ['candidate', 'employer'])
 
@@ -55,3 +55,16 @@ export const offers = pgTable('offers', {
 	skills: jsonb().$type<OfferSkill[]>().notNull().default([]),
 	createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 })
+
+export const favorites = pgTable(
+	'favorites',
+	{
+		userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+		offerId: uuid('offer_id').notNull().references(() => offers.id, { onDelete: 'cascade' }),
+		createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+	},
+	(table) => [
+		primaryKey({ columns: [table.userId, table.offerId] }),
+		index('favorites_user_created_idx').on(table.userId, table.createdAt)
+	]
+)

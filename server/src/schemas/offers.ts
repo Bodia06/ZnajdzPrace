@@ -33,7 +33,6 @@ export const createOfferSchema = z
     workload: z.enum(WORKLOADS),
     salaryFrom: salary.optional(),
     salaryTo: salary.optional(),
-    // Which of `contracts` the salary refers to, shown as a note under the amount.
     salaryContract: z.enum(CONTRACTS).optional(),
     validUntil: z.iso.date().optional(),
     tags: textList,

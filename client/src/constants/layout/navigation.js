@@ -13,6 +13,7 @@ export const USER_MENU = {
 	label: 'Menu użytkownika',
 	items: [
 		{ id: 'offer-new', name: 'Dodaj ofertę', link: LINKS.OFFER_NEW, accent: true, role: AUTH_ROLES.employer },
+		{ id: 'favorites', name: 'Ulubione', link: LINKS.FAVORITES, role: AUTH_ROLES.candidate },
 		{ id: 'settings', name: 'Ustawienia', link: LINKS.SETTINGS }
 	]
 }

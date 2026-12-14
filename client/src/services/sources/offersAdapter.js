@@ -64,7 +64,6 @@ export function toOffer(raw) {
 		posted: formatPosted(createdAt),
 		validUntil: validUntil ?? null,
 		isNew: daysSince(createdAt) <= OFFERS_NEW_DAYS,
-		isFavorite: false,
 		tone: toneOf(company),
 		mode: mode ?? '',
 		levels,

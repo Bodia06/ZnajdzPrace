@@ -8,7 +8,7 @@ import { LINKS } from '@/constants'
 import { formatDate } from '@/lib/format'
 
 export default function OfferDetailsTitle({ offer, labels }) {
-	const { title, company, location, posted, validUntil, isNew, isFavorite, tone } = offer
+	const { id, title, company, location, posted, validUntil, isNew, tone } = offer
 
 	return (
 		<header className='flex flex-col gap-4 rounded-3xl bg-white p-4 font-(family-name:--font-jakarta) shadow-[0_8px_30px_rgba(14,15,26,0.05)] ring-1 ring-ink/5 sm:gap-5 sm:p-6 lg:flex-row lg:items-center lg:gap-6 lg:p-8'>
@@ -18,7 +18,7 @@ export default function OfferDetailsTitle({ offer, labels }) {
 				</span>
 				<div className='flex items-center gap-2 sm:gap-3 lg:order-4 lg:shrink-0'>
 					<ShareButton label={labels.share} copiedLabel={labels.shareCopied} />
-					<SaveButton initial={isFavorite} label={labels.save} />
+					<SaveButton offerId={id}label={labels.save} />
 				</div>
 			</div>
 
