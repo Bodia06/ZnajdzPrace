@@ -1,5 +1,6 @@
 import { HTTP_STATUS } from '@/constants'
 import { api, ApiError } from './client'
+import { listen } from './events'
 
 const favoritesApi = (path = '', options) => api(`/api/favorites${path}`, { baseUrl: '', ...options })
 
@@ -11,6 +12,9 @@ export async function getFavoriteIds() {
 
 	return data.filter((id) => typeof id === 'string')
 }
+
+export const subscribeToFavorites = (onChange) =>
+	listen('/api/favorites/stream', 'favorites-changed', onChange)
 
 export const addFavorite = (offerId) =>
 	favoritesApi(`/${encodeURIComponent(offerId)}`, { method: 'PUT' })

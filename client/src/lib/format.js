@@ -21,6 +21,14 @@ const yearsNoun = (years) => {
 	return last >= 2 && last <= 4 && (years < 10 || years > 20) ? 'lata' : 'lat'
 }
 
+export function pluralizePl(count, { one, few, many }) {
+	const lastTwo = count % 100
+	const last = count % 10
+	if (count === 1) return one
+	if (last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) return few
+	return many
+}
+
 export const formatYears = (years) => `${years} ${yearsNoun(years)}`
 
 export function formatResultsTitle({ query, city }, { fallbackTitle, locative }) {

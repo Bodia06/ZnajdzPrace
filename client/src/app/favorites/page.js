@@ -1,6 +1,6 @@
 import Favorites from '@/components/features/favorites'
 import { FAVORITES_DATA } from '@/constants'
-import { parseFavoritesPage } from '@/lib/favoritesUrl'
+import { parsePageParam } from '@/lib/pagination'
 import { getOffersPageContent } from '@/services/sources/offers'
 
 export const metadata = {
@@ -9,7 +9,7 @@ export const metadata = {
 
 export default async function FavoritesPage({ searchParams }) {
 	const { results } = await getOffersPageContent()
-	const page = parseFavoritesPage(await searchParams, results.pagination.name)
+	const page = parsePageParam(await searchParams, results.pagination.name)
 
 	return (
 		<div className='mx-auto flex max-w-360 flex-col gap-4 px-2 pt-2 pb-14 sm:gap-6 sm:px-6 sm:pt-4 sm:pb-20 xl:px-20'>

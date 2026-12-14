@@ -22,8 +22,8 @@ export default function useOffers() {
 	const offers = useMemo(() => toOffers(items), [items])
 
 	useEffect(() => {
-		if (status === REQUEST_STATUS.idle) dispatch(fetchOffers())
-	}, [status, dispatch])
+		dispatch(fetchOffers())
+	}, [dispatch])
 
 	useEffect(() => {
 		return subscribeToOffers(() => dispatch(fetchOffers()))

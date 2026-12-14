@@ -17,6 +17,12 @@ const salary = z.number().int().nonnegative()
 
 export const offerParamsSchema = z.object({ id: z.uuid() })
 
+export const myOffersQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).catch(1)
+})
+
+export const offerVisibilitySchema = z.strictObject({ hidden: z.boolean() })
+
 export const createOfferSchema = z
   .strictObject({
     title: requiredText,

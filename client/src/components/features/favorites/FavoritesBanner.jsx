@@ -1,12 +1,5 @@
 import HeartIcon from '@/components/ui/icons/HeartIcon'
-
-function pluralize(count, { one, few, many }) {
-	const lastTwo = count % 100
-	const last = count % 10
-	if (count === 1) return one
-	if (last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) return few
-	return many
-}
+import { pluralizePl } from '@/lib/format'
 
 export default function FavoritesBanner({ id, title, description, count, countLabels }) {
 	return (
@@ -34,7 +27,7 @@ export default function FavoritesBanner({ id, title, description, count, countLa
 					<span className='rounded-full bg-accent px-2.5 py-0.5 text-xs font-extrabold text-ink'>
 						{count}
 					</span>
-					{pluralize(count, countLabels)}
+					{pluralizePl(count, countLabels)}
 				</p>
 			)}
 		</header>

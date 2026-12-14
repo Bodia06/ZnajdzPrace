@@ -17,9 +17,13 @@ import {
 	OFFER_CREATE_STEPS
 } from '@/constants'
 
-export default function OfferCreateForm({ form }) {
+export default function OfferCreateForm({
+	form,
+	nav = OFFER_CREATE_DATA.nav,
+	messages = OFFER_CREATE_DATA.errors
+}) {
 	const { values, error, submitting, stepIndex, isLast, goBack, submit } = form
-	const { stepWord, of, nav, errors: messages } = OFFER_CREATE_DATA
+	const { stepWord, of } = OFFER_CREATE_DATA
 	const step = OFFER_CREATE_STEPS[stepIndex]
 	const texts = OFFER_CREATE_DATA[step.id]
 

@@ -6,6 +6,7 @@ import { errorHandler } from './middleware/error-handler.js'
 import { authRoutes } from './routes/auth.js'
 import { favoritesRoutes } from './routes/favorites.js'
 import { healthRoutes } from './routes/health.js'
+import { myOffersRoutes } from './routes/my-offers.js'
 import { offersRoutes } from './routes/offers.js'
 
 const app = new Hono()
@@ -18,6 +19,7 @@ app.use('*', cors({
 app.route('/auth', authRoutes)
 app.route('/favorites', favoritesRoutes)
 app.route('/health', healthRoutes)
+app.route('/my-offers', myOffersRoutes)
 app.route('/offers', offersRoutes)
 registerDocs(app)
 
