@@ -3,6 +3,8 @@ import { HTTP_STATUS } from '@/constants'
 import { api, ApiError } from './client'
 import { listen } from './events'
 import {
+	companyOffersSchema,
+	companySchema,
 	createOfferSchema,
 	myOffersSchema,
 	offerListItemSchema,
@@ -46,6 +48,22 @@ export async function getOffers(options) {
 
 export async function getOffer(id, options) {
 	const result = offerSchema.safeParse(await api(`/offers/${encodeURIComponent(id)}`, options))
+	if (!result.success) throw invalidResponse(result.error)
+
+	return result.data
+}
+
+export async function getCompany(id, options) {
+	const result = companySchema.safeParse(await api(`/companies/${encodeURIComponent(id)}`, options))
+	if (!result.success) throw invalidResponse(result.error)
+
+	return result.data
+}
+
+export async function getCompanyOffers(id, page, options) {
+	const result = companyOffersSchema.safeParse(
+		await api(`/companies/${encodeURIComponent(id)}/offers?page=${page}`, options)
+	)
 	if (!result.success) throw invalidResponse(result.error)
 
 	return result.data

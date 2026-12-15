@@ -5,8 +5,8 @@ import FaqItem from './FaqItem'
 
 const LIST = 'col-start-1 row-start-1 flex flex-col gap-2.5 self-start sm:gap-3'
 
-export default function FaqList({ items, defaultOpenId }) {
-	const { isOpen, toggle } = useAccordion(defaultOpenId)
+export default function FaqList({ items }) {
+	const { isOpen, toggle } = useAccordion()
 
 	return (
 		<div className='grid'>

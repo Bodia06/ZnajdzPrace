@@ -32,7 +32,7 @@ export default function MobileMenu() {
 						: 'transition-[opacity,transform,visibility] duration-300 ease-out motion-reduce:transition-none'
 				} ${open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-3 opacity-0'}`}
 			>
-				<div className='mx-auto grid max-w-sm gap-6 sm:max-w-3xl sm:grid-cols-2 sm:items-start sm:gap-10'>
+				<div className='mx-auto flex max-w-md flex-col gap-6'>
 					<nav aria-label='Menu mobilne'>
 						<ul className='flex flex-col items-center'>
 							{NAVIGATION_ITEMS.map((item) => (

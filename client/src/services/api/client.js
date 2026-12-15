@@ -18,6 +18,7 @@ const readJson = (res) => res.json().catch(() => null)
 
 export async function api(path, { method = 'GET', body, headers, signal, baseUrl = API_URL, ...options } = {}) {
 	const timeout = AbortSignal.timeout(API_TIMEOUT_MS)
+	const isForm = body instanceof FormData
 	let res
 
 	try {
@@ -25,10 +26,10 @@ export async function api(path, { method = 'GET', body, headers, signal, baseUrl
 			method,
 			headers: {
 				Accept: 'application/json',
-				...(body !== undefined && { 'Content-Type': 'application/json' }),
+				...(body !== undefined && !isForm && { 'Content-Type': 'application/json' }),
 				...headers
 			},
-			body: body === undefined ? undefined : JSON.stringify(body),
+			body: body === undefined || isForm ? body : JSON.stringify(body),
 			signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
 			...options
 		})

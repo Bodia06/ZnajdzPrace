@@ -16,7 +16,7 @@ const hasValidChecksum = (digits) => {
 	return sum % 11 === Number(digits[9])
 }
 
-const nip = z
+export const nip = z
 	.string()
 	.trim()
 	.min(1, 'required')
@@ -28,7 +28,7 @@ const nip = z
 			.refine(hasValidChecksum, 'nip')
 	)
 
-const password = z
+export const password = z
 	.string()
 	.min(1, 'required')
 	.min(MIN_PASSWORD_LENGTH, 'passwordShort')

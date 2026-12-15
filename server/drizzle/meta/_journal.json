@@ -64,6 +64,13 @@
       "when": 1795626400000,
       "tag": "0008_add_offer_owner_and_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797346998637,
+      "tag": "0009_add_company_profile",
+      "breakpoints": true
     }
   ]
 }

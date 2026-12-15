@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import BackButton from './BackButton'
 import SaveButton from './SaveButton'
 import ShareButton from './ShareButton'
@@ -8,7 +9,7 @@ import { LINKS } from '@/constants'
 import { formatDate } from '@/lib/format'
 
 export default function OfferDetailsTitle({ offer, labels }) {
-	const { id, title, company, location, posted, validUntil, isNew, tone } = offer
+	const { id, ownerId, title, company, location, posted, validUntil, isNew, tone } = offer
 
 	return (
 		<header className='flex flex-col gap-4 rounded-3xl bg-white p-4 font-(family-name:--font-jakarta) shadow-[0_8px_30px_rgba(14,15,26,0.05)] ring-1 ring-ink/5 sm:gap-5 sm:p-6 lg:flex-row lg:items-center lg:gap-6 lg:p-8'>
@@ -18,7 +19,7 @@ export default function OfferDetailsTitle({ offer, labels }) {
 				</span>
 				<div className='flex items-center gap-2 sm:gap-3 lg:order-4 lg:shrink-0'>
 					<ShareButton label={labels.share} copiedLabel={labels.shareCopied} />
-					<SaveButton offerId={id}label={labels.save} />
+					<SaveButton offerId={id} label={labels.save} />
 				</div>
 			</div>
 
@@ -40,7 +41,17 @@ export default function OfferDetailsTitle({ offer, labels }) {
 						{title}
 					</h2>
 					<p className='mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm'>
-						<span className='font-bold text-ink'>{company}</span>
+						{ownerId ? (
+							<Link
+								href={`${LINKS.COMPANIES}/${ownerId}`}
+								title={labels.viewCompany}
+								className='font-bold text-ink underline decoration-primary/40 underline-offset-4 transition hover:text-primary hover:decoration-primary'
+							>
+								{company}
+							</Link>
+						) : (
+							<span className='font-bold text-ink'>{company}</span>
+						)}
 						<span className='flex items-center gap-1.5 font-medium text-muted'>
 							<PinIcon className='size-4' />
 							{location}

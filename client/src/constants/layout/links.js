@@ -4,6 +4,7 @@ export const LINKS = {
 	OFFER_NEW: '/offers/new',
 	OFFERS_MINE: '/offers/mine',
 	FAVORITES: '/favorites',
+	COMPANIES: '/companies',
 	ANALYSIS: '/analysis-cv',
 	GENERATOR: '/generator',
 	LOGIN: '/login',

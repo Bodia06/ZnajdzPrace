@@ -12,5 +12,7 @@ export const HTTP_STATUS = {
 	forbidden: 403,
 	notFound: 404,
 	conflict: 409,
+	payloadTooLarge: 413,
+	unsupportedMediaType: 415,
 	badGateway: 502
 }

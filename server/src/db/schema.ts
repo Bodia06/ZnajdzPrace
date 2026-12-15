@@ -14,6 +14,11 @@ export const users = pgTable(
 		lastName: text('last_name'),
 		companyName: text('company_name'),
 		nip: text(),
+		companyDescription: text('company_description'),
+		companyWebsite: text('company_website'),
+		logoKey: text('logo_key'),
+		logoUpdatedAt: timestamp('logo_updated_at', { withTimezone: true }),
+		tokensValidAfter: timestamp('tokens_valid_after', { withTimezone: true }),
 		createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 	},
 	(table) => [uniqueIndex('users_email_unique').on(sql`lower(${table.email})`)]

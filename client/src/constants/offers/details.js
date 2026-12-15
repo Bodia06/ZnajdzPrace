@@ -7,7 +7,8 @@ export const OFFER_DETAILS_DATA = {
 		share: 'Udostępnij ofertę',
 		shareCopied: 'Link skopiowany',
 		save: 'Zapisz',
-		apply: 'Aplikuj teraz'
+		apply: 'Aplikuj teraz',
+		viewCompany: 'Zobacz profil firmy'
 	},
 	content: {
 		about: 'O stanowisku',
@@ -15,6 +16,9 @@ export const OFFER_DETAILS_DATA = {
 		requirements: 'Wymagania',
 		benefits: 'Oferujemy',
 		place: 'Miejsce pracy',
+		company: 'O firmie',
+		companyWebsite: 'Odwiedź stronę firmy',
+		viewCompany: 'Zobacz profil firmy',
 		mapLabel: 'Mapa miejsca pracy',
 		mapOpen: 'Otwórz w Mapach Google',
 		minimum: 'min.',

@@ -3,7 +3,7 @@ import { LINKS } from '@/constants'
 
 export default function OfferDetailsAiMatch({ labels }) {
 	return (
-		<section className='flex flex-col items-start gap-3 rounded-3xl bg-primary p-5 font-(family-name:--font-jakarta) text-white shadow-[0_8px_30px_rgba(87,83,240,0.25)] sm:col-span-2 sm:p-6 lg:col-span-1'>
+		<section className='flex flex-col items-start gap-3 rounded-3xl bg-primary p-5 font-(family-name:--font-jakarta) text-white shadow-[0_8px_30px_rgba(87,83,240,0.25)] sm:p-6 md:col-span-2 lg:col-span-1'>
 			<span className='rounded-full bg-accent px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-ink'>
 				{labels.badge}
 			</span>

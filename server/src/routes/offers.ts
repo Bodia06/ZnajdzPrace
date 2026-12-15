@@ -3,9 +3,10 @@ import { Hono } from 'hono'
 import { streamSSE } from 'hono/streaming'
 import { describeRoute, validator } from 'hono-openapi'
 import { db } from '../db/index.js'
-import { offers } from '../db/schema.js'
+import { offers, users } from '../db/schema.js'
 import { events, OFFERS_CHANGED } from '../events.js'
 import { offerParamsSchema } from '../schemas/offers.js'
+import { logoUrl } from '../storage/logo-url.js'
 
 export const offersRoutes = new Hono()
 
@@ -92,13 +93,27 @@ offersRoutes.get(
 	}),
 	async (c) => {
 		const { id } = c.req.valid('param')
-		const [offer] = await db
-			.select()
+		const [row] = await db
+			.select({
+				offer: offers,
+				ownerId: users.id,
+				description: users.companyDescription,
+				website: users.companyWebsite,
+				logoUpdatedAt: users.logoUpdatedAt
+			})
 			.from(offers)
+			.innerJoin(users, eq(users.id, offers.ownerId))
 			.where(and(eq(offers.id, id), eq(offers.hidden, false)))
 
-		if (!offer) return c.json({ error: 'Offer not found' }, 404)
+		if (!row) return c.json({ error: 'Offer not found' }, 404)
 
-		return c.json(offer)
+		return c.json({
+			...row.offer,
+			companyProfile: {
+				description: row.description,
+				website: row.website,
+				logoUrl: logoUrl(row.ownerId, row.logoUpdatedAt)
+			}
+		})
 	}
 )

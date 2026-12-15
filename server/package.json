@@ -17,6 +17,7 @@
 		"db:migrate": "drizzle-kit migrate"
 	},
 	"dependencies": {
+		"@aws-sdk/client-s3": "^3.1190.0",
 		"@hono/node-server": "^2.1.5",
 		"@hono/swagger-ui": "^0.6.1",
 		"argon2": "^0.45.2",
