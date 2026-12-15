@@ -22,6 +22,41 @@ const cvBodyLimit = bodyLimit({
 const applicationParamsSchema = z.object({ id: z.uuid() })
 
 applicationsRoutes.get(
+	'/history',
+	describeRoute({
+		summary: 'List the signed-in candidate’s applications',
+		responses: {
+			200: { description: 'Own applications, newest first.' },
+			401: { description: 'No valid session.' },
+			403: { description: 'Only candidates can view application history.' }
+		}
+	}),
+	async (c) => {
+		if (c.get('role') !== 'candidate') return c.json({ error: 'Only candidates can view application history' }, 403)
+
+		const items = await db
+			.select({
+				id: applications.id,
+				offerId: applications.offerId,
+				offerTitle: applications.offerTitle,
+				companyName: applications.companyName,
+				offerHidden: offers.hidden,
+				createdAt: applications.createdAt
+			})
+			.from(applications)
+			.leftJoin(offers, eq(offers.id, applications.offerId))
+			.where(eq(applications.candidateId, c.get('userId')))
+			.orderBy(desc(applications.createdAt), desc(applications.id))
+
+		return c.json(items.map(({ offerId, offerHidden, ...application }) => ({
+			...application,
+			offerId: offerHidden === false ? offerId : null,
+			offerAvailable: offerHidden === false
+		})))
+	}
+)
+
+applicationsRoutes.get(
 	'/received',
 	describeRoute({
 		summary: 'List applications received by the signed-in employer',
