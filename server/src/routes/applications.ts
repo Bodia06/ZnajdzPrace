@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { and, eq, or } from 'drizzle-orm'
+import { and, desc, eq, or } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { describeRoute, validator } from 'hono-openapi'
@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { requireAllowedOrigin } from '../auth/origin.js'
 import { requireUser, type AuthEnv } from '../auth/require-role.js'
 import { db } from '../db/index.js'
-import { applications, offers } from '../db/schema.js'
+import { applications, offers, users } from '../db/schema.js'
 import { deleteObject, getObject, putObject } from '../storage/s3.js'
 
 export const applicationsRoutes = new Hono<AuthEnv>()
@@ -20,6 +20,41 @@ const cvBodyLimit = bodyLimit({
 	onError: (c) => c.json({ error: 'CV is too large' }, 413)
 })
 const applicationParamsSchema = z.object({ id: z.uuid() })
+
+applicationsRoutes.get(
+	'/received',
+	describeRoute({
+		summary: 'List applications received by the signed-in employer',
+		responses: {
+			200: { description: 'Received applications, newest first.' },
+			401: { description: 'No valid session.' },
+			403: { description: 'Only employers can view received applications.' }
+		}
+	}),
+	async (c) => {
+		if (c.get('role') !== 'employer') return c.json({ error: 'Only employers can view received applications' }, 403)
+
+		const items = await db
+			.select({
+				id: applications.id,
+				offerId: applications.offerId,
+				offerTitle: applications.offerTitle,
+				createdAt: applications.createdAt,
+				candidate: {
+					id: users.id,
+					firstName: users.firstName,
+					lastName: users.lastName,
+					email: users.email
+				}
+			})
+			.from(applications)
+			.innerJoin(users, eq(users.id, applications.candidateId))
+			.where(eq(applications.employerId, c.get('userId')))
+			.orderBy(desc(applications.createdAt), desc(applications.id))
+
+		return c.json(items)
+	}
+)
 
 applicationsRoutes.post(
 	'/offer/:id',
