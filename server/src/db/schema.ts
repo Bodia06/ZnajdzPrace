@@ -63,6 +63,25 @@ export const offers = pgTable('offers', {
 	createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 }, (table) => [index('offers_owner_created_idx').on(table.ownerId, table.createdAt)])
 
+export const applications = pgTable(
+	'applications',
+	{
+		id: uuid().defaultRandom().primaryKey(),
+		candidateId: uuid('candidate_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+		employerId: uuid('employer_id').references(() => users.id, { onDelete: 'set null' }),
+		offerId: uuid('offer_id').references(() => offers.id, { onDelete: 'set null' }),
+		offerTitle: text('offer_title').notNull(),
+		companyName: text('company_name').notNull(),
+		cvKey: text('cv_key').notNull(),
+		createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+	},
+	(table) => [
+		index('applications_candidate_created_idx').on(table.candidateId, table.createdAt),
+		index('applications_employer_created_idx').on(table.employerId, table.createdAt),
+		index('applications_offer_idx').on(table.offerId)
+	]
+)
+
 export const favorites = pgTable(
 	'favorites',
 	{
