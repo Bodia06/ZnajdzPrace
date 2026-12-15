@@ -30,12 +30,21 @@ export default function SettingsHeader({ id, account }) {
 
 			{account && (
 				<div className='flex w-full min-w-0 items-center gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 md:w-auto md:max-w-sm'>
-					<span
-						aria-hidden='true'
-						className='flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent text-xl font-extrabold text-ink'
-					>
-						{(name || account.email).charAt(0).toUpperCase()}
-					</span>
+					{account.role === AUTH_ROLES.employer && account.logoUrl ? (
+						// eslint-disable-next-line @next/next/no-img-element
+						<img
+							src={`/api${account.logoUrl}`}
+							alt=''
+							className='size-12 shrink-0 rounded-xl bg-white object-contain ring-1 ring-white/20'
+						/>
+					) : (
+						<span
+							aria-hidden='true'
+							className='flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent text-xl font-extrabold text-ink'
+						>
+							{(name || account.email).charAt(0).toUpperCase()}
+						</span>
+					)}
 					<div className='min-w-0'>
 						<p className='truncate text-sm font-extrabold'>{name || account.email}</p>
 						<p className='truncate text-xs font-medium text-white/70'>{account.email}</p>
