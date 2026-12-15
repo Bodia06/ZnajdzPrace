@@ -1,4 +1,5 @@
 import OfferDetailsAiMatch from './OfferDetailsAiMatch'
+import OfferDetailsApply from './OfferDetailsApply'
 import OfferDetailsContent from './OfferDetailsContent'
 import CompanyProfile from './OfferDetailsContent/CompanyProfile'
 import OfferDetailsFacts from './OfferDetailsFacts'
@@ -29,7 +30,8 @@ export default function OfferDetails({ offer, similar, content }) {
 							labels={{ ...content.content, viewCompany: content.title.viewCompany }}
 						/>
 					)}
-					<OfferDetailsRecruitment steps={offer.recruitment} labels={content.recruitment} />
+					<OfferDetailsApply offerId={offer.id} labels={content.apply} />
+						<OfferDetailsRecruitment steps={offer.recruitment} labels={content.recruitment} />
 					<OfferDetailsAiMatch labels={content.aiMatch} />
 					<OfferDetailsSimilar offers={similar} labels={content.similar} />
 				</aside>

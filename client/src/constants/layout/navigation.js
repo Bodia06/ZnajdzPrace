@@ -14,6 +14,8 @@ export const USER_MENU = {
 	items: [
 		{ id: 'offer-new', name: 'Dodaj ofertę', link: LINKS.OFFER_NEW, accent: true, role: AUTH_ROLES.employer },
 		{ id: 'offers-mine', name: 'Moje oferty', link: LINKS.OFFERS_MINE, role: AUTH_ROLES.employer },
+		{ id: 'applications', name: 'Aplikacje', link: LINKS.APPLICATIONS, role: AUTH_ROLES.employer },
+		{ id: 'my-applications', name: 'Moje aplikacje', link: LINKS.MY_APPLICATIONS, role: AUTH_ROLES.candidate },
 		{ id: 'favorites', name: 'Ulubione', link: LINKS.FAVORITES, role: AUTH_ROLES.candidate },
 		{ id: 'settings', name: 'Ustawienia', link: LINKS.SETTINGS }
 	]

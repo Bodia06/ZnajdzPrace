@@ -4,6 +4,16 @@ export const formatNumber = (value) => number.format(Number(value))
 
 export const formatDate = (value) => value.split('-').reverse().join('.')
 
+const dateTime = new Intl.DateTimeFormat('pl-PL', {
+	day: '2-digit',
+	month: '2-digit',
+	year: 'numeric',
+	hour: '2-digit',
+	minute: '2-digit'
+})
+
+export const formatDateTime = (iso) => dateTime.format(new Date(iso))
+
 export function formatSalary({ from, to }, unit) {
 	const range = to ? `${number.format(from)} – ${number.format(to)}` : number.format(from)
 	return `${range} ${unit}`
