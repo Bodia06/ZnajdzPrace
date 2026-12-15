@@ -62,14 +62,14 @@ export const SETTINGS_DATA = {
 		},
 		logo: {
 			label: 'Logo firmy',
-			hint: 'PNG, JPEG lub WebP, maksymalnie 512 KB.',
+			hint: 'PNG, JPEG lub WebP, maksymalnie 2 MB.',
 			choose: 'Wybierz logo',
 			change: 'Zmień logo',
 			remove: 'Usuń logo',
 			uploading: 'Przesyłanie…',
 			errors: {
 				type: 'Logo musi być plikiem PNG, JPEG lub WebP.',
-				size: 'Logo może mieć maksymalnie 512 KB.',
+				size: 'Logo może mieć maksymalnie 2 MB.',
 				server: 'Nie udało się zapisać logo. Spróbuj ponownie.'
 			}
 		},
