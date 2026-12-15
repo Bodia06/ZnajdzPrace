@@ -1,14 +1,14 @@
 import { randomBytes } from 'node:crypto'
-import { DrizzleQueryError, eq, sql } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { describeRoute, validator } from 'hono-openapi'
-import { DatabaseError } from 'pg'
 import { createAuthToken, revokeAuthToken, verifyAuthToken } from '../auth/jwt.js'
+import { requireAllowedOrigin } from '../auth/origin.js'
 import { hashPassword, verifyPassword } from '../auth/password.js'
 import { sessionCookie, sessionCookieOptions } from '../auth/session.js'
-import { clientOrigins } from '../config.js'
+import { isUniqueEmailViolation } from '../db/errors.js'
 import { db } from '../db/index.js'
 import { users } from '../db/schema.js'
 import { loginSchema, registerSchema } from '../schemas/auth.js'
@@ -54,8 +54,7 @@ authRoutes.post(
 
 			return c.json(user, 201)
 		} catch (error) {
-			const cause = error instanceof DrizzleQueryError ? error.cause : error
-			if (cause instanceof DatabaseError && cause.code === '23505' && cause.constraint === 'users_email_unique') {
+			if (isUniqueEmailViolation(error)) {
 				return c.json({ error: 'Email already registered' }, 409)
 			}
 
@@ -129,12 +128,8 @@ authRoutes.post(
 			500: { description: 'Could not revoke the token.' }
 		}
 	}),
+	requireAllowedOrigin,
 	async (c) => {
-		const origin = c.req.header('Origin')
-		if (origin && origin !== new URL(c.req.url).origin && !clientOrigins.includes(origin)) {
-			return c.json({ error: 'Request origin is not allowed' }, 403)
-		}
-
 		c.header('Cache-Control', 'no-store')
 		await revokeAuthToken(getCookie(c, sessionCookie))
 		deleteCookie(c, sessionCookie, sessionCookieOptions)

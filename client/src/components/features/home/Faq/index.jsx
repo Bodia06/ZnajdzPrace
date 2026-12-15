@@ -3,7 +3,7 @@ import FaqIntro from './FaqIntro'
 import FaqList from './FaqList'
 
 export default function Faq() {
-	const { badge, title, description, button, items, defaultOpenId } = FAQ_DATA
+	const { badge, title, description, button, items } = FAQ_DATA
 
 	return (
 		<section
@@ -12,7 +12,7 @@ export default function Faq() {
 		>
 			<div className='mx-auto grid max-w-7xl gap-8 sm:gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16 2xl:max-w-360'>
 				<FaqIntro badge={badge} title={title} description={description} button={button} />
-				<FaqList items={items} defaultOpenId={defaultOpenId} />
+				<FaqList items={items} />
 			</div>
 		</section>
 	)

@@ -1,5 +1,6 @@
 import OfferDetailsAiMatch from './OfferDetailsAiMatch'
 import OfferDetailsContent from './OfferDetailsContent'
+import CompanyProfile from './OfferDetailsContent/CompanyProfile'
 import OfferDetailsFacts from './OfferDetailsFacts'
 import OfferDetailsRecruitment from './OfferDetailsRecruitment'
 import OfferDetailsSimilar from './OfferDetailsSimilar'
@@ -17,9 +18,19 @@ export default function OfferDetails({ offer, similar, content }) {
 				className='grid scroll-mt-24 items-start gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px]'
 			>
 				<OfferDetailsContent offer={offer} labels={content.content} />
-				<aside className='grid items-start gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-1'>
-					<OfferDetailsAiMatch labels={content.aiMatch} />
+				<aside className='grid min-w-0 items-stretch gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-1 lg:items-start'>
+					{offer.ownerId && (
+						<CompanyProfile
+							wide={offer.recruitment.length === 0}
+							name={offer.company}
+							tone={offer.tone}
+							profile={offer.companyProfile}
+							ownerId={offer.ownerId}
+							labels={{ ...content.content, viewCompany: content.title.viewCompany }}
+						/>
+					)}
 					<OfferDetailsRecruitment steps={offer.recruitment} labels={content.recruitment} />
+					<OfferDetailsAiMatch labels={content.aiMatch} />
 					<OfferDetailsSimilar offers={similar} labels={content.similar} />
 				</aside>
 			</div>

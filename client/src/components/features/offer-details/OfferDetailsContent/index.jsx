@@ -1,4 +1,5 @@
 import Benefits from './Benefits'
+import DescriptionText from './DescriptionText'
 import OfferMap from './OfferMap'
 import Section from './Section'
 import PinIcon from '@/components/ui/icons/PinIcon'
@@ -33,7 +34,7 @@ export default function OfferDetailsContent({ offer, labels }) {
 	return (
 		<article className={`flex min-w-0 flex-col gap-8 sm:gap-10 ${CARD}`}>
 			<Section title={labels.about}>
-				<p className={BODY}>{description}</p>
+				<DescriptionText text={description} />
 			</Section>
 
 			{duties.length > 0 && (

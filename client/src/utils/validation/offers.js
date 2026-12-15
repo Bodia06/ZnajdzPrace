@@ -48,7 +48,33 @@ export const offerSchema = offerListItemSchema.extend({
 	duties: textList,
 	benefits: textList,
 	recruitment: textList,
-	skills: z.array(skill)
+	skills: z.array(skill),
+	ownerId: z.uuid().nullish(),
+	companyProfile: z
+		.object({
+			description: z.string().nullish(),
+			website: z.string().nullish(),
+			logoUrl: z.string().nullish()
+		})
+		.nullish()
+})
+
+export const companySchema = z.object({
+	id: z.uuid(),
+	name: z.string(),
+	nip: z.string().nullish(),
+	description: z.string().nullish(),
+	website: z.string().nullish(),
+	logoUrl: z.string().nullish(),
+	createdAt: z.iso.datetime({ offset: true }),
+	offersCount: z.number().int().nonnegative()
+})
+
+export const companyOffersSchema = z.object({
+	items: z.array(offerListItemSchema),
+	page: z.number().int().min(1),
+	totalPages: z.number().int().min(1),
+	total: z.number().int().nonnegative()
 })
 
 export const myOffersSchema = z.object({

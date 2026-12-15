@@ -6,7 +6,6 @@ export const FAQ_DATA = {
 	description:
 		'Nie ma tu Twojego pytania? Napisz do nas – odpowiemy w ciągu jednego dnia roboczego.',
 	button: { title: 'Kontakt', link: LINKS.CONTACT },
-	defaultOpenId: 'security',
 	items: [
 		{
 			id: 'free',

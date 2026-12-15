@@ -1,4 +1,14 @@
 import { OFFERS_DAY_MS, OFFERS_LOGO_TONES, OFFERS_NEW_DAYS, OFFERS_RESULTS_DATA } from '@/constants'
+import { safeWebUrl } from '@/lib/url'
+
+function toCompanyProfile(profile) {
+	if (!profile) return null
+
+	const website = safeWebUrl(profile.website)
+	const logoSrc = profile.logoUrl ? `/api${profile.logoUrl}` : null
+
+	return website || logoSrc ? { website, logoSrc } : null
+}
 
 const daysSince = (date) =>
 	Math.max(0, Math.floor((Date.now() - new Date(date).getTime()) / OFFERS_DAY_MS))
@@ -9,7 +19,7 @@ const formatPosted = (date) => {
 	return days === 1 ? '1 dzień temu' : `${days} dni temu`
 }
 
-const toneOf = (company) =>
+export const toneOf = (company) =>
 	OFFERS_LOGO_TONES[
 		[...company].reduce((sum, char) => sum + char.charCodeAt(0), 0) % OFFERS_LOGO_TONES.length
 	]
@@ -53,11 +63,14 @@ export function toOffer(raw) {
 		address,
 		latitude,
 		longitude,
-		skills = []
+		skills = [],
+		companyProfile,
+		ownerId
 	} = raw
 
 	return {
 		id,
+		ownerId: ownerId ?? null,
 		title,
 		company,
 		location,
@@ -81,7 +94,8 @@ export function toOffer(raw) {
 		address: address ?? '',
 		coordinates: latitude == null || longitude == null ? null : [latitude, longitude],
 		requirementsNote: requirements,
-		skills: skills.map(({ name, required, years }) => ({ name, required, years: years ?? null }))
+		skills: skills.map(({ name, required, years }) => ({ name, required, years: years ?? null })),
+		companyProfile: toCompanyProfile(companyProfile)
 	}
 }
 

@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "znajdz-dev",
+      "credentials": [{ "accessKey": "znajdz-dev-access", "secretKey": "znajdz-dev-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

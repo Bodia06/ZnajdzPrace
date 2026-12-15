@@ -1,5 +1,13 @@
 import { serve } from '@hono/node-server'
 import app from './index.js'
+import { ensureBucket } from './storage/s3.js'
+
+try {
+	await ensureBucket()
+} catch (error) {
+	console.error('Could not prepare the S3 bucket', error)
+	process.exit(1)
+}
 
 const port = Number(process.env.PORT ?? 4000)
 

@@ -3,7 +3,9 @@ import { cors } from 'hono/cors'
 import { clientOrigins } from './config.js'
 import { registerDocs } from './docs.js'
 import { errorHandler } from './middleware/error-handler.js'
+import { accountRoutes } from './routes/account.js'
 import { authRoutes } from './routes/auth.js'
+import { companiesRoutes } from './routes/companies.js'
 import { favoritesRoutes } from './routes/favorites.js'
 import { healthRoutes } from './routes/health.js'
 import { myOffersRoutes } from './routes/my-offers.js'
@@ -16,7 +18,9 @@ app.use('*', cors({
 	credentials: true
 }))
 
+app.route('/account', accountRoutes)
 app.route('/auth', authRoutes)
+app.route('/companies', companiesRoutes)
 app.route('/favorites', favoritesRoutes)
 app.route('/health', healthRoutes)
 app.route('/my-offers', myOffersRoutes)
