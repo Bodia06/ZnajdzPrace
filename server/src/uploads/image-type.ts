@@ -1,4 +1,4 @@
-export const LOGO_MAX_BYTES = 512 * 1024
+export const LOGO_MAX_BYTES = 2 * 1024 * 1024
 
 export type LogoType = 'png' | 'jpeg' | 'webp'
 

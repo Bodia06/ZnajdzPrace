@@ -214,7 +214,7 @@ accountRoutes.put(
 	'/logo',
 	describeRoute({
 		summary: 'Upload the company logo',
-		description: 'multipart/form-data with a `file` field. PNG, JPEG or WebP up to 512 KB; the format is detected from the file content.',
+		description: 'multipart/form-data with a `file` field. PNG, JPEG or WebP up to 2 MB; the format is detected from the file content.',
 		responses: {
 			200: { description: 'Logo stored. Returns its versioned URL.' },
 			400: { description: 'Missing file.' },
