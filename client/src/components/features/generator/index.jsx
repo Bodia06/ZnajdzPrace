@@ -22,8 +22,18 @@ export default function Generator() {
 				texts={title}
 				saved={builder.saved}
 				onSave={builder.saveDraft}
+				onLoad={builder.hasDraft && !builder.undoLoad ? builder.loadDraft : undefined}
+				onUndo={builder.undoLoad}
 				onDownload={builder.download}
 			/>
+			{builder.downloadError && (
+				<p
+					role='alert'
+					className='rounded-2xl bg-red-50 px-4 py-3 text-sm font-bold text-red-700 ring-1 ring-red-200 print:hidden'
+				>
+					{builder.downloadError}
+				</p>
+			)}
 			<Steps label={stepsLabel} steps={builder.steps} />
 			<div className='grid grid-cols-1 items-start gap-5 sm:gap-6 lg:grid-cols-2 print:hidden'>
 				<GeneratorForm builder={builder} />

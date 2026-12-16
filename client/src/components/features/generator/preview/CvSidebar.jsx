@@ -9,7 +9,7 @@ const MAIN_TITLE =
 
 export default function CvSidebar({ data, color }) {
 	return (
-		<div className='flex min-h-280.75'>
+		<div className='flex min-h-280.75 print:min-h-[296mm]'>
 			<aside
 				style={{ backgroundColor: color }}
 				className='flex w-60 shrink-0 flex-col gap-6 p-7 text-white'
@@ -52,7 +52,7 @@ export default function CvSidebar({ data, color }) {
 					</div>
 				)}
 			</aside>
-			<div className='flex min-w-0 flex-1 flex-col gap-5 p-8 text-ink print:block print:space-y-5'>
+			<div className='flex min-w-0 flex-1 flex-col gap-5 p-8 text-ink print:block print:space-y-5 print:box-decoration-clone'>
 				<header>
 					<p className='text-[30px] leading-none font-extrabold tracking-tight'>{data.fullName}</p>
 					{data.jobTitle && (
@@ -66,7 +66,7 @@ export default function CvSidebar({ data, color }) {
 						<p className={MAIN_TITLE} style={{ color }}>
 							{GENERATOR_LABELS.summary}
 						</p>
-						<p className='text-[11.5px] leading-relaxed text-ink/80'>{data.summary}</p>
+						<p className='text-[11.5px] leading-relaxed wrap-break-word whitespace-pre-line text-ink/80'>{data.summary}</p>
 					</div>
 				)}
 				{data.experience.length > 0 && (

@@ -1,15 +1,5 @@
-import { z } from 'zod'
-import {
-	GENERATOR_COLORS,
-	GENERATOR_SAMPLE,
-	GENERATOR_STEP_IDS,
-	GENERATOR_TEMPLATE_IDS
-} from '@/constants'
-import { draftSchema, personalSchema } from '@/utils/validation/generator'
-
-const filledSchema = z.string().trim().min(1)
-
-const requiredPersonalSchema = personalSchema.pick({ firstName: true, lastName: true, email: true })
+import { GENERATOR_COLORS, GENERATOR_SAMPLE, GENERATOR_TEMPLATE_IDS } from '@/constants'
+import { draftSchema } from '@/utils/validation/generator'
 
 const EMPTY_ENTRIES = {
 	experience: { position: '', company: '', from: '', to: '', description: '' },
@@ -51,21 +41,6 @@ const filled = (value) => Boolean(value?.trim())
 
 export const hasContent = (entry) =>
 	Object.entries(entry).some(([key, value]) => key !== 'id' && filled(value))
-
-export const isStepDone = (stepId, cv) => {
-	switch (stepId) {
-		case GENERATOR_STEP_IDS.personal:
-			return requiredPersonalSchema.safeParse(cv.personal).success
-		case GENERATOR_STEP_IDS.experience:
-			return cv.experience.some((entry) => filledSchema.safeParse(entry.position).success)
-		case GENERATOR_STEP_IDS.education:
-			return cv.education.some((entry) => filledSchema.safeParse(entry.school).success)
-		case GENERATOR_STEP_IDS.skills:
-			return cv.skills.length > 0
-		default:
-			return true
-	}
-}
 
 export const mergeDraft = (draft) => {
 	const base = createInitialCv()
