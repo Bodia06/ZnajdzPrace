@@ -1,7 +1,11 @@
+'use client'
+
+import { useNavigationItems } from '@/hooks'
 import FooterLink from './FooterLink'
 
 export default function FooterColumn({ item }) {
-	const { id, title, links } = item
+	const { id, title } = item
+	const links = useNavigationItems(item.links)
 
 	return (
 		<nav aria-labelledby={`footer-${id}`}>

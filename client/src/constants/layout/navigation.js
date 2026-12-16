@@ -3,7 +3,13 @@ import { LINKS } from '@/constants/layout/links'
 
 export const NAVIGATION_ITEMS = [
 	{ id: 'offers', name: 'Oferty pracy', link: LINKS.OFFERS },
-	{ id: 'analysis', name: 'Analiza CV', link: LINKS.ANALYSIS, badge: 'AI' },
+	{
+		id: 'analysis',
+		name: 'Analiza CV',
+		link: LINKS.ANALYSIS,
+		badge: 'AI',
+		hiddenFor: AUTH_ROLES.employer
+	},
 	{ id: 'generator', name: 'Generator CV', link: LINKS.GENERATOR }
 ]
 

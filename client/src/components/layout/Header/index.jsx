@@ -1,8 +1,7 @@
 import AuthActions from '@/components/layout/Header/AuthActions'
+import DesktopNav from '@/components/layout/Header/DesktopNav'
 import MobileMenu from '@/components/layout/Header/MobileMenu'
-import NavLink from '@/components/layout/Header/NavLink'
 import Logo from '@/components/ui/Logo'
-import { NAVIGATION_ITEMS } from '@/constants'
 
 export default function Header() {
 	return (
@@ -12,15 +11,7 @@ export default function Header() {
 					<Logo heading />
 				</div>
 
-				<nav aria-label='Główna nawigacja' className='hidden nav:block'>
-					<ul className='flex items-center gap-7'>
-						{NAVIGATION_ITEMS.map((item) => (
-							<li key={item.id}>
-								<NavLink href={item.link} name={item.name} badge={item.badge} />
-							</li>
-						))}
-					</ul>
-				</nav>
+				<DesktopNav />
 
 				<div className='hidden items-center gap-3 justify-self-end nav:flex'>
 					<AuthActions />

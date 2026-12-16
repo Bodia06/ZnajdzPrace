@@ -1,3 +1,4 @@
+import { AUTH_ROLES } from '@/constants/auth/modes'
 import { LINKS } from '@/constants/layout/links'
 
 export const FOOTER_DATA = {
@@ -9,7 +10,12 @@ export const FOOTER_DATA = {
 			title: 'Dla kandydatów',
 			links: [
 				{ id: 'offers', name: 'Oferty pracy', link: LINKS.OFFERS },
-				{ id: 'analysis', name: 'Analiza CV', link: LINKS.ANALYSIS },
+				{
+					id: 'analysis',
+					name: 'Analiza CV',
+					link: LINKS.ANALYSIS,
+					hiddenFor: AUTH_ROLES.employer
+				},
 				{ id: 'generator', name: 'Generator CV', link: LINKS.GENERATOR },
 				{ id: 'registration', name: 'Załóż konto', link: LINKS.REGISTRATION }
 			]

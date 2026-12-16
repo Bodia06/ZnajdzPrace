@@ -4,11 +4,11 @@ import AuthActions from '@/components/layout/Header/AuthActions'
 import NavLink from '@/components/layout/Header/NavLink'
 import BurgerButton from '@/components/layout/Header/BurgerButton'
 import UnreadBadge from '@/components/layout/Header/UnreadBadge'
-import { NAVIGATION_ITEMS } from '@/constants'
-import { useMobileMenu } from '@/hooks'
+import { useMobileMenu, useNavigationItems } from '@/hooks'
 
 export default function MobileMenu() {
 	const { open, instant, close, closeNow, toggle } = useMobileMenu()
+	const items = useNavigationItems()
 
 	return (
 		<div className='nav:hidden'>
@@ -39,7 +39,7 @@ export default function MobileMenu() {
 				<div className='mx-auto flex max-w-md flex-col gap-6'>
 					<nav aria-label='Menu mobilne'>
 						<ul className='flex flex-col items-center'>
-							{NAVIGATION_ITEMS.map((item) => (
+							{items.map((item) => (
 								<li key={item.id} className='w-full'>
 									<NavLink
 										href={item.link}

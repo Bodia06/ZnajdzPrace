@@ -14,6 +14,7 @@ export { default as useReveal } from './effects/useReveal'
 export { default as useTilt } from './effects/useTilt'
 
 export { default as useMobileMenu } from './layout/useMobileMenu'
+export { default as useNavigationItems } from './layout/useNavigationItems'
 export { default as useUserMenu } from './layout/useUserMenu'
 
 export { default as useCitySuggestions } from './autocomplete/useCitySuggestions'
