@@ -5,7 +5,7 @@ import { GENERATOR_LABELS } from '@/constants'
 
 export default function CvMinimal({ data, color }) {
 	return (
-		<div className='flex min-h-280.75 flex-col gap-5 p-12 text-ink print:block print:space-y-5'>
+		<div className='flex min-h-280.75 flex-col gap-5 p-12 text-ink print:block print:min-h-[296mm] print:space-y-5 print:box-decoration-clone'>
 			<header className='border-b-2 pb-5' style={{ borderColor: color }}>
 				<p className='text-4xl leading-none font-extrabold tracking-tight'>{data.fullName}</p>
 				{data.jobTitle && (
@@ -23,7 +23,7 @@ export default function CvMinimal({ data, color }) {
 			</header>
 			{data.summary && (
 				<CvSection title={GENERATOR_LABELS.summary} color={color}>
-					<p className='text-[11.5px] leading-relaxed text-ink/80'>{data.summary}</p>
+					<p className='text-[11.5px] leading-relaxed wrap-break-word whitespace-pre-line text-ink/80'>{data.summary}</p>
 				</CvSection>
 			)}
 			{data.experience.length > 0 && (

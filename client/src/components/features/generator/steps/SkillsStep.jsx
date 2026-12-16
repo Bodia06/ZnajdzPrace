@@ -24,6 +24,8 @@ export default function SkillsStep({
 	const [skillError, setSkillError] = useState(null)
 	const skillId = useId()
 	const skillMessageId = `${skillId}-message`
+	const requiredError = fieldProps('skills').error
+	const shownError = skillError ? errorTexts[skillError] : requiredError
 
 	const changeDraft = (value) => {
 		setDraft(value)
@@ -48,7 +50,7 @@ export default function SkillsStep({
 						value={draft}
 						placeholder={texts.skillPlaceholder}
 						maxLength={GENERATOR_LIMITS.skill}
-						aria-invalid={Boolean(skillError) || undefined}
+						aria-invalid={Boolean(shownError) || undefined}
 						aria-describedby={skillMessageId}
 						onChange={(event) => changeDraft(event.target.value)}
 						onKeyDown={(event) => {
@@ -56,7 +58,7 @@ export default function SkillsStep({
 							event.preventDefault()
 							submitSkill()
 						}}
-						className={`${CONTROL} h-12 ${skillError ? 'border-red-500! bg-red-50 focus:bg-white' : ''}`}
+						className={`${CONTROL} h-12 ${shownError ? 'border-red-500! bg-red-50 focus:bg-white' : ''}`}
 					/>
 					<button
 						type='button'
@@ -68,7 +70,7 @@ export default function SkillsStep({
 				</div>
 				<FieldMessage
 					id={skillMessageId}
-					error={skillError && errorTexts[skillError]}
+					error={shownError}
 					hint={`${texts.skillHint} (${skills.length}/${GENERATOR_LIMITS.skills})`}
 				/>
 				{skills.length > 0 && (

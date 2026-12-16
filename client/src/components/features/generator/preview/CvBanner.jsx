@@ -6,7 +6,7 @@ const TITLE = 'mb-2 text-[10px] font-extrabold tracking-[0.14em] uppercase print
 
 export default function CvBanner({ data, color }) {
 	return (
-		<div className='flex min-h-280.75 flex-col text-ink'>
+		<div className='flex min-h-280.75 flex-col text-ink print:min-h-[296mm]'>
 			<header style={{ backgroundColor: color }} className='px-10 py-9 text-white'>
 				<p className='text-4xl leading-none font-extrabold tracking-tight'>{data.fullName}</p>
 				{data.jobTitle && <p className='mt-2 text-sm font-bold text-white/80'>{data.jobTitle}</p>}
@@ -18,14 +18,14 @@ export default function CvBanner({ data, color }) {
 					</ul>
 				)}
 			</header>
-			<div className='flex flex-1 gap-8 p-10'>
+			<div className='flex flex-1 gap-8 p-10 print:box-decoration-clone'>
 				<div className='flex min-w-0 flex-1 flex-col gap-5 print:block print:space-y-5'>
 					{data.summary && (
 						<div>
 							<p className={TITLE} style={{ color }}>
 								{GENERATOR_LABELS.summary}
 							</p>
-							<p className='text-[11.5px] leading-relaxed text-ink/80'>{data.summary}</p>
+							<p className='text-[11.5px] leading-relaxed wrap-break-word whitespace-pre-line text-ink/80'>{data.summary}</p>
 						</div>
 					)}
 					{data.experience.length > 0 && (

@@ -15,6 +15,7 @@ const STEP_OF_SECTION = {
 	personal: GENERATOR_STEP_IDS.personal,
 	experience: GENERATOR_STEP_IDS.experience,
 	education: GENERATOR_STEP_IDS.education,
+	skills: GENERATOR_STEP_IDS.skills,
 	languages: GENERATOR_STEP_IDS.skills
 }
 
@@ -31,10 +32,13 @@ export function validateCv(cv) {
 
 	collect(errors, 'personal', personalSchema, cv.personal)
 	for (const [section, schema] of Object.entries(ENTRY_SCHEMAS)) {
-		for (const entry of cv[section].filter(hasContent)) {
+		const filledEntries = cv[section].filter(hasContent)
+		const entries = filledEntries.length ? filledEntries : cv[section].slice(0, 1)
+		for (const entry of entries) {
 			collect(errors, `${section}.${entry.id}`, schema, entry)
 		}
 	}
+	if (cv.skills.length === 0) errors.skills = 'skillRequired'
 	for (const language of cv.languages.filter(hasContent)) {
 		collect(errors, `languages.${language.id}`, languageSchema, language)
 	}

@@ -43,7 +43,15 @@ export const GENERATOR_DATA = {
 		text: 'Uzupełnij dane – podgląd aktualizuje się na bieżąco.',
 		draft: 'Zapisz szkic',
 		draftSaved: 'Szkic zapisany',
-		download: 'Pobierz PDF'
+		draftLoad: 'Wczytaj szkic',
+		draftUndo: 'Anuluj wczytanie',
+		draftUndoConfirm:
+			'Anulować wczytanie szkicu? Wrócą dane sprzed wczytania, a zmiany zrobione po nim zostaną utracone.',
+		draftOverwriteConfirm: 'Nadpisać zapisany szkic? Poprzednia wersja zostanie utracona.',
+		draftLoadConfirm: 'Wczytać zapisany szkic? Niezapisane zmiany zostaną utracone.',
+		download: 'Pobierz PDF',
+		downloadBlocked: 'Aby pobrać CV, uzupełnij krok:',
+		downloadFailed: 'Nie udało się wygenerować PDF. Spróbuj ponownie.'
 	},
 	stepsLabel: 'Kroki generatora CV',
 	stepWord: 'Krok',
@@ -187,7 +195,8 @@ export const GENERATOR_DATA = {
 		dateOrder: 'Data końcowa nie może być wcześniejsza niż początkowa',
 		skillChars: 'Umiejętność zawiera niedozwolone znaki',
 		skillDuplicate: 'Ta umiejętność jest już na liście',
-		skillLimit: 'Osiągnięto limit 30 umiejętności'
+		skillLimit: 'Osiągnięto limit 30 umiejętności',
+		skillRequired: 'Dodaj co najmniej jedną umiejętność'
 	},
 	skills: {
 		title: 'Umiejętności i języki',

@@ -1,43 +1,19 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import {
-	GENERATOR_DATA,
-	GENERATOR_SAVED_TIMEOUT,
-	GENERATOR_SECTIONS,
-	GENERATOR_STEPS
-} from '@/constants'
-import { createEntry, createInitialCv, createLanguage, isStepDone } from '@/lib/cv'
-import { loadCvDraft, saveCvDraft } from '@/services/sources/cvDraft'
+import useCvDownload from './useCvDownload'
+import useCvDraft from './useCvDraft'
+import { GENERATOR_DATA, GENERATOR_SECTIONS, GENERATOR_STEPS } from '@/constants'
+import { createEntry, createInitialCv, createLanguage } from '@/lib/cv'
 import { stepOfPath, validateCv, validateSkill } from '@/utils/validation/cv'
 
 export default function useCvBuilder() {
 	const [cv, setCv] = useState(createInitialCv)
 	const [stepIndex, setStepIndex] = useState(0)
-	const [saved, setSaved] = useState(false)
+	const [passed, setPassed] = useState([])
 	const [touched, setTouched] = useState({})
 	const [attempted, setAttempted] = useState({})
 	const [focusTick, setFocusTick] = useState(0)
-
-	useEffect(() => {
-		const timer = setTimeout(() => {
-			try {
-				const draft = loadCvDraft()
-				if (draft) setCv(draft)
-			} catch {
-				setCv(createInitialCv())
-			}
-		}, 0)
-
-		return () => clearTimeout(timer)
-	}, [])
-
-	useEffect(() => {
-		if (!saved) return
-
-		const timer = setTimeout(() => setSaved(false), GENERATOR_SAVED_TIMEOUT)
-		return () => clearTimeout(timer)
-	}, [saved])
 
 	useEffect(() => {
 		if (focusTick) document.querySelector('[aria-invalid="true"]')?.focus()
@@ -62,10 +38,15 @@ export default function useCvBuilder() {
 		setFocusTick((tick) => tick + 1)
 	}
 
+	const firstIncomplete = GENERATOR_STEPS.findIndex(
+		(step) => !passed.includes(step.id) || stepHasErrors(step.id)
+	)
+	const doneCount = firstIncomplete === -1 ? GENERATOR_STEPS.length : firstIncomplete
+
 	const steps = GENERATOR_STEPS.map((step, index) => ({
 		...step,
 		active: index === stepIndex,
-		done: index !== stepIndex && isStepDone(step.id, cv)
+		done: index !== stepIndex && index < doneCount
 	}))
 
 	const update = (changes) => setCv((current) => ({ ...current, ...changes }))
@@ -112,37 +93,50 @@ export default function useCvBuilder() {
 			list.map((language) => (language.id === id ? { ...language, [name]: value } : language))
 		)
 
-	const saveDraft = () => {
-		try {
-			saveCvDraft(cv)
-			setSaved(true)
-		} catch {
-			setSaved(false)
+	const draft = useCvDraft({
+		cv,
+		getSnapshot: () => ({ cv, stepIndex, passed, touched, attempted }),
+		onLoad: (loaded) => {
+			setCv(loaded)
+			setStepIndex(0)
+			setPassed([])
+			setTouched({})
+			setAttempted({})
+		},
+		onRestore: (snapshot) => {
+			setCv(snapshot.cv)
+			setStepIndex(snapshot.stepIndex)
+			setPassed(snapshot.passed)
+			setTouched(snapshot.touched)
+			setAttempted(snapshot.attempted)
 		}
-	}
+	})
+
+	const { download, downloadError } = useCvDownload({
+		cv,
+		stepHasErrors,
+		onInvalid: (index) => {
+			setStepIndex(index)
+			reveal(GENERATOR_STEPS[index].id)
+		},
+		onSuccess: () => setPassed(GENERATOR_STEPS.map((step) => step.id))
+	})
 
 	const next = () => {
 		const { id } = GENERATOR_STEPS[stepIndex]
 		if (stepHasErrors(id)) return reveal(id)
 
+		setPassed((current) => (current.includes(id) ? current : [...current, id]))
 		setStepIndex((index) => Math.min(index + 1, GENERATOR_STEPS.length - 1))
 	}
 
-	const download = () => {
-		const invalidIndex = GENERATOR_STEPS.findIndex((step) => stepHasErrors(step.id))
-		if (invalidIndex === -1) return window.print()
-
-		setStepIndex(invalidIndex)
-		reveal(GENERATOR_STEPS[invalidIndex].id)
-	}
-
 	return {
+		...draft,
 		cv,
 		steps,
 		stepIndex,
 		isFirst: stepIndex === 0,
 		isLast: stepIndex === GENERATOR_STEPS.length - 1,
-		saved,
 		next,
 		back: () => setStepIndex((index) => Math.max(index - 1, 0)),
 		setTemplate: (template) => update({ template }),
@@ -158,7 +152,7 @@ export default function useCvBuilder() {
 		addLanguage,
 		removeLanguage,
 		setLanguage,
-		saveDraft,
-		download
+		download,
+		downloadError
 	}
 }

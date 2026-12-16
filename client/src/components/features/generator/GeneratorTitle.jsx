@@ -4,7 +4,7 @@ import { GENERATOR_IDS } from '@/constants'
 const BUTTON =
 	'min-h-12 cursor-pointer rounded-full px-6 text-sm font-extrabold whitespace-nowrap transition active:scale-[0.98]'
 
-export default function GeneratorTitle({ texts, saved, onSave, onDownload }) {
+export default function GeneratorTitle({ texts, saved, onSave, onLoad, onUndo, onDownload }) {
 	return (
 		<div className='flex flex-col items-center gap-5 text-center md:flex-row md:items-end md:justify-between md:gap-8 md:text-left print:hidden'>
 			<div className='flex min-w-0 flex-col items-center md:items-start'>
@@ -30,6 +30,24 @@ export default function GeneratorTitle({ texts, saved, onSave, onDownload }) {
 						{texts.draftSaved}
 					</span>
 				</button>
+				{onLoad && (
+					<button
+						type='button'
+						onClick={onLoad}
+						className={`${BUTTON} bg-white text-ink shadow-sm ring-1 ring-ink/10 hover:bg-primary-soft`}
+					>
+						{texts.draftLoad}
+					</button>
+				)}
+				{onUndo && (
+					<button
+						type='button'
+						onClick={onUndo}
+						className={`${BUTTON} bg-white text-ink shadow-sm ring-1 ring-ink/10 hover:bg-primary-soft`}
+					>
+						{texts.draftUndo}
+					</button>
+				)}
 				<button
 					type='button'
 					onClick={onDownload}
