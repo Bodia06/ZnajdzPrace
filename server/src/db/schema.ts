@@ -82,6 +82,37 @@ export const applications = pgTable(
 	]
 )
 
+export const conversations = pgTable(
+	'conversations',
+	{
+		id: uuid().defaultRandom().primaryKey(),
+		applicationId: uuid('application_id').notNull().references(() => applications.id, { onDelete: 'cascade' }),
+		employerId: uuid('employer_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+		candidateId: uuid('candidate_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+		createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+		lastMessageAt: timestamp('last_message_at', { withTimezone: true }).defaultNow().notNull(),
+		employerReadAt: timestamp('employer_read_at', { withTimezone: true }),
+		candidateReadAt: timestamp('candidate_read_at', { withTimezone: true })
+	},
+	(table) => [
+		uniqueIndex('conversations_application_unique').on(table.applicationId),
+		index('conversations_employer_activity_idx').on(table.employerId, table.lastMessageAt),
+		index('conversations_candidate_activity_idx').on(table.candidateId, table.lastMessageAt)
+	]
+)
+
+export const messages = pgTable(
+	'messages',
+	{
+		id: uuid().defaultRandom().primaryKey(),
+		conversationId: uuid('conversation_id').notNull().references(() => conversations.id, { onDelete: 'cascade' }),
+		senderId: uuid('sender_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+		body: text().notNull(),
+		createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+	},
+	(table) => [index('messages_conversation_created_idx').on(table.conversationId, table.createdAt)]
+)
+
 export const favorites = pgTable(
 	'favorites',
 	{

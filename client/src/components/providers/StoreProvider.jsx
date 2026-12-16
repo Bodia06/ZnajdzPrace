@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Provider } from 'react-redux'
+import ConversationsProvider from './ConversationsProvider'
 import FavoritesSync from './FavoritesSync'
 import { makeStore } from '@/store'
 import { fetchSession } from '@/store/slices/authSlice'
@@ -16,7 +17,7 @@ export default function StoreProvider({ children }) {
 	return (
 		<Provider store={store}>
 			<FavoritesSync />
-			{children}
+			<ConversationsProvider>{children}</ConversationsProvider>
 		</Provider>
 	)
 }

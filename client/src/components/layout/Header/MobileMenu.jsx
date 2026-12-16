@@ -3,6 +3,7 @@
 import AuthActions from '@/components/layout/Header/AuthActions'
 import NavLink from '@/components/layout/Header/NavLink'
 import BurgerButton from '@/components/layout/Header/BurgerButton'
+import UnreadBadge from '@/components/layout/Header/UnreadBadge'
 import { NAVIGATION_ITEMS } from '@/constants'
 import { useMobileMenu } from '@/hooks'
 
@@ -11,7 +12,10 @@ export default function MobileMenu() {
 
 	return (
 		<div className='nav:hidden'>
-			<BurgerButton open={open} onClick={toggle} controls='mobile-menu' />
+			<div className='relative'>
+				<BurgerButton open={open} onClick={toggle} controls='mobile-menu' />
+				<UnreadBadge className='pointer-events-none absolute top-0 right-0' />
+			</div>
 
 			<div
 				onClick={close}

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import RoleGate from '@/components/features/auth/RoleGate'
 import NavLink from '@/components/layout/Header/NavLink'
+import UnreadBadge from '@/components/layout/Header/UnreadBadge'
 import UserPanelDivider from '@/components/layout/Header/UserPanel/UserPanelDivider'
 import LogoutIcon from '@/components/ui/icons/LogoutIcon'
 import PlusIcon from '@/components/ui/icons/PlusIcon'
@@ -34,7 +35,16 @@ export default function UserPanel({ onSignOut, onNavigate }) {
 						<li>
 							<NavLink
 								href={item.link}
-								name={item.name}
+								name={
+									item.id === 'messages' ? (
+										<>
+											{item.name}
+											<UnreadBadge />
+										</>
+									) : (
+										item.name
+									)
+								}
 								onClick={onNavigate}
 								className='min-h-14 w-full justify-center border-b border-foreground/5 py-4 text-base'
 							/>

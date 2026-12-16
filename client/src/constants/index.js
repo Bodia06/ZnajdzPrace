@@ -37,6 +37,8 @@ export * from './applications/apply'
 export * from './applications/received'
 export * from './applications/history'
 
+export * from './messages/content'
+
 export * from './settings/ids'
 export * from './settings/logo'
 export * from './settings/content'

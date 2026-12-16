@@ -50,5 +50,13 @@ export async function api(
 		})
 	}
 
-	return res.status === 204 ? null : readJson(res)
+	if (res.status === 204) return null
+
+	const data = await readJson(res)
+	if (data === null) {
+		signal?.throwIfAborted()
+		if (timeout.aborted) throw new ApiError('Request timed out')
+	}
+
+	return data
 }
