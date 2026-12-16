@@ -25,7 +25,7 @@ export function createApiProxy(prefix) {
 		}
 		const secure = isSecure(request)
 		const suffix = path.map((segment) => `/${encodeURIComponent(segment)}`).join('')
-		const target = `${API_URL}/${prefix}${suffix}`
+		const target = `${API_URL}/${prefix}${suffix}${new URL(request.url).search}`
 
 		const headers = new Headers()
 		for (const name of ['accept', 'content-type']) {
