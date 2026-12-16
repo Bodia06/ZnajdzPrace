@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import StartConversationButton from './StartConversationButton'
 import DocumentIcon from '@/components/ui/icons/DocumentIcon'
 import { LINKS, RECEIVED_APPLICATIONS_DATA } from '@/constants'
 import { formatDateTime } from '@/lib/format'
@@ -59,16 +60,19 @@ export default function ApplicationRow({ application, fresh }) {
 				</time>
 			</div>
 
-			<a
-				href={getApplicationCvUrl(id)}
-				target='_blank'
-				rel='noopener noreferrer'
-				className='inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold whitespace-nowrap text-white transition [grid-area:cv] hover:brightness-110'
-			>
-				<DocumentIcon className='size-4' />
-				{row.openCv}
-				<span className='sr-only'> ({row.newTab})</span>
-			</a>
+			<div className='flex flex-wrap items-center gap-2 [grid-area:cv] sm:max-w-64 sm:justify-end xl:max-w-none'>
+				<a
+					href={getApplicationCvUrl(id)}
+					target='_blank'
+					rel='noopener noreferrer'
+					className='inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold whitespace-nowrap text-white transition hover:brightness-110 sm:flex-none'
+				>
+					<DocumentIcon className='size-4' />
+					{row.openCv}
+					<span className='sr-only'> ({row.newTab})</span>
+				</a>
+				<StartConversationButton applicationId={id} />
+			</div>
 		</article>
 	)
 }

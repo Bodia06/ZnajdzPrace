@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import RoleGate from '@/components/features/auth/RoleGate'
+import UnreadBadge from '@/components/layout/Header/UnreadBadge'
 import UserMenuTile from '@/components/layout/Header/UserMenu/UserMenuTile'
 import BriefcaseIcon from '@/components/ui/icons/BriefcaseIcon'
 import DocumentIcon from '@/components/ui/icons/DocumentIcon'
 import HeartIcon from '@/components/ui/icons/HeartIcon'
 import LogoutIcon from '@/components/ui/icons/LogoutIcon'
+import MailIcon from '@/components/ui/icons/MailIcon'
 import PlusIcon from '@/components/ui/icons/PlusIcon'
 import SettingsIcon from '@/components/ui/icons/SettingsIcon'
 import { LOGOUT_LABEL, USER_MENU } from '@/constants'
@@ -15,6 +17,7 @@ const ITEM_ICONS = {
 	applications: <DocumentIcon className='size-4' />,
 	'my-applications': <DocumentIcon className='size-4' />,
 	favorites: <HeartIcon className='size-4' />,
+	messages: <MailIcon className='size-4' />,
 	settings: <SettingsIcon className='size-4' />
 }
 
@@ -30,6 +33,7 @@ export default function UserMenuItems({ onNavigate, onSignOut }) {
 						<Link href={item.link} onClick={onNavigate} className={ROW}>
 							<UserMenuTile accent={item.accent}>{ITEM_ICONS[item.id]}</UserMenuTile>
 							{item.name}
+							{item.id === 'messages' && <UnreadBadge className='ml-auto' />}
 						</Link>
 					</li>
 				</RoleGate>

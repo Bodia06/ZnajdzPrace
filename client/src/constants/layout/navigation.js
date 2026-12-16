@@ -17,6 +17,7 @@ export const USER_MENU = {
 		{ id: 'applications', name: 'Aplikacje', link: LINKS.APPLICATIONS, role: AUTH_ROLES.employer },
 		{ id: 'my-applications', name: 'Moje aplikacje', link: LINKS.MY_APPLICATIONS, role: AUTH_ROLES.candidate },
 		{ id: 'favorites', name: 'Ulubione', link: LINKS.FAVORITES, role: AUTH_ROLES.candidate },
+		{ id: 'messages', name: 'Wiadomości', link: LINKS.MESSAGES },
 		{ id: 'settings', name: 'Ustawienia', link: LINKS.SETTINGS }
 	]
 }

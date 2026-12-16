@@ -14,6 +14,7 @@ const ACCESS = [
 	{ pattern: /^\/offers\/mine\/?$/, role: AUTH_ROLES.employer },
 	{ pattern: /^\/offers\/new\/?$/, role: AUTH_ROLES.employer },
 	{ pattern: /^\/offers\/[^/]+\/edit\/?$/, role: AUTH_ROLES.employer },
+	{ pattern: /^\/messages(\/[^/]+)?\/?$/, role: null },
 	{ pattern: /^\/settings\/?$/, role: null }
 ]
 
@@ -47,5 +48,5 @@ export async function proxy(request) {
 }
 
 export const config = {
-	matcher: ['/analysis-cv', '/favorites', '/applications', '/my-applications', '/offers/mine', '/offers/new', '/offers/:id/edit', '/settings']
+	matcher: ['/analysis-cv', '/favorites', '/applications', '/my-applications', '/offers/mine', '/offers/new', '/offers/:id/edit', '/messages', '/messages/:id', '/settings']
 }

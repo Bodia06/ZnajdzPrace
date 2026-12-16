@@ -1,6 +1,7 @@
 'use client'
 
 import { useId } from 'react'
+import UnreadBadge from '@/components/layout/Header/UnreadBadge'
 import UserMenuItems from '@/components/layout/Header/UserMenu/UserMenuItems'
 import ChevronDownIcon from '@/components/ui/icons/ChevronDownIcon'
 import UserIcon from '@/components/ui/icons/UserIcon'
@@ -20,13 +21,14 @@ export default function UserMenu({ onSignOut }) {
 				aria-controls={panelId}
 				aria-label={USER_MENU.label}
 				onClick={toggle}
-				className={`flex cursor-pointer items-center gap-1.5 rounded-full border bg-white p-1 pr-2.5 shadow-sm transition ${
+				className={`relative flex cursor-pointer items-center gap-1.5 rounded-full border bg-white p-1 pr-2.5 shadow-sm transition ${
 					open ? 'border-primary/40 ring-4 ring-primary-soft' : 'border-ink/10 hover:border-primary/40'
 				}`}
 			>
 				<span className='flex size-9 items-center justify-center rounded-full bg-primary text-white'>
 					<UserIcon className='size-4.5' />
 				</span>
+				<UnreadBadge className='absolute -top-1.5 -right-1.5' />
 				<ChevronDownIcon
 					className={`text-ink/60 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
 				/>

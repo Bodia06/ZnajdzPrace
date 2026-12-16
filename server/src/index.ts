@@ -7,6 +7,7 @@ import { accountRoutes } from './routes/account.js'
 import { applicationsRoutes } from './routes/applications.js'
 import { authRoutes } from './routes/auth.js'
 import { companiesRoutes } from './routes/companies.js'
+import { conversationsRoutes } from './routes/conversations.js'
 import { cvAnalysisRoutes } from './routes/cv-analysis.js'
 import { favoritesRoutes } from './routes/favorites.js'
 import { healthRoutes } from './routes/health.js'
@@ -24,6 +25,7 @@ app.route('/account', accountRoutes)
 app.route('/applications', applicationsRoutes)
 app.route('/auth', authRoutes)
 app.route('/companies', companiesRoutes)
+app.route('/conversations', conversationsRoutes)
 app.route('/cv-analysis', cvAnalysisRoutes)
 app.route('/favorites', favoritesRoutes)
 app.route('/health', healthRoutes)

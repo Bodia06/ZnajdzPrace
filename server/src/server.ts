@@ -1,4 +1,6 @@
 import { serve } from '@hono/node-server'
+import type { Server } from 'node:http'
+import { attachConversationsSocket } from './conversations/socket.js'
 import app from './index.js'
 import { ensureBucket } from './storage/s3.js'
 
@@ -24,8 +26,11 @@ server.on('error', (error) => {
 	process.exit(1)
 })
 
+const closeSockets = attachConversationsSocket(server as Server)
+
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
 	process.once(signal, () => {
+		closeSockets()
 		if ('closeAllConnections' in server) server.closeAllConnections()
 		server.close((error) => {
 			if (error) console.error(error)

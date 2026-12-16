@@ -6,6 +6,7 @@ export const LINKS = {
 	FAVORITES: '/favorites',
 	APPLICATIONS: '/applications',
 	MY_APPLICATIONS: '/my-applications',
+	MESSAGES: '/messages',
 	COMPANIES: '/companies',
 	ANALYSIS: '/analysis-cv',
 	GENERATOR: '/generator',
