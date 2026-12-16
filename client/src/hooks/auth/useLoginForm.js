@@ -35,7 +35,7 @@ export default function useLoginForm() {
 		setError(null)
 		try {
 			await loginRequest(data)
-			await dispatch(fetchSession())
+			await dispatch(fetchSession({ force: true }))
 			router.push(LINKS.HOME)
 		} catch (requestError) {
 			setError(AUTH_INVALID_STATUSES.includes(requestError.status) ? 'invalid' : 'server')

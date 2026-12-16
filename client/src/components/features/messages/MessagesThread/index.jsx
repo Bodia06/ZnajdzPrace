@@ -6,7 +6,7 @@ import ConversationAvatar from '../ConversationAvatar'
 import MessageBubble from './MessageBubble'
 import MessageComposer from './MessageComposer'
 import ArrowIcon from '@/components/ui/icons/ArrowIcon'
-import { LINKS, MESSAGES_DATA } from '@/constants'
+import { LINKS, MESSAGES_DATA, RESOURCE_STATUS } from '@/constants'
 import useMarkRead from '@/hooks/messages/useMarkRead'
 import useThread from '@/hooks/messages/useThread'
 import { groupByDay } from '@/lib/messages'
@@ -81,8 +81,8 @@ export default function MessagesThread({ id, conversation, version }) {
 				)}
 			</header>
 
-			{status === 'notFound' && <Notice>{thread.notFound}</Notice>}
-			{status === 'error' && (
+			{status === RESOURCE_STATUS.notFound && <Notice>{thread.notFound}</Notice>}
+			{status === RESOURCE_STATUS.error && (
 				<Notice>
 					<p role='alert'>{thread.error}</p>
 					<button
@@ -94,9 +94,9 @@ export default function MessagesThread({ id, conversation, version }) {
 					</button>
 				</Notice>
 			)}
-			{(status === 'loading' || status === 'ready') && (
+			{(status === RESOURCE_STATUS.loading || status === RESOURCE_STATUS.ready) && (
 				<>
-					{status === 'loading' ? (
+					{status === RESOURCE_STATUS.loading ? (
 						<div
 							role='status'
 							aria-label={thread.loading}

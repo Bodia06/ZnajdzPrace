@@ -1,4 +1,5 @@
 import Settings from '@/components/features/settings'
+import PageContainer from '@/components/ui/PageContainer'
 import { SETTINGS_DATA } from '@/constants'
 
 export const metadata = {
@@ -7,8 +8,8 @@ export const metadata = {
 
 export default function SettingsPage() {
 	return (
-		<div className='mx-auto flex max-w-360 flex-col gap-4 px-2 pt-2 pb-14 sm:gap-6 sm:px-6 sm:pt-4 sm:pb-20 xl:px-20'>
+		<PageContainer>
 			<Settings />
-		</div>
+		</PageContainer>
 	)
 }

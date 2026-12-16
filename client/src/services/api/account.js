@@ -1,6 +1,6 @@
-import { api } from './client'
+import { bffApi } from './client'
 
-const accountApi = (path, options) => api(`/api/account${path}`, { baseUrl: '', ...options })
+const accountApi = (path, options) => bffApi(`/api/account${path}`, options)
 
 export const getAccount = (options) => accountApi('', options)
 

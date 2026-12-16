@@ -1,102 +1,35 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import MyOfferRow from './MyOfferRow'
-import FavoritesNotice from '@/components/features/favorites/FavoritesNotice'
-import ResultsEmpty from '@/components/features/offers/OffersResults/ResultsEmpty'
+import Notice from '@/components/features/shared/Notice'
+import RoleGate from '@/components/features/shared/RoleGate'
 import Button from '@/components/ui/Button'
 import Pagination from '@/components/ui/Pagination'
-import { AUTH_ROLES, LINKS, MY_OFFERS_DATA } from '@/constants'
+import { AUTH_ROLES, LINKS, MY_OFFERS_DATA, RESOURCE_STATUS } from '@/constants'
 import useAuth from '@/hooks/auth/useAuth'
+import useMyOffers from '@/hooks/offers/useMyOffers'
 import { pluralizePl } from '@/lib/format'
 import { buildPagination } from '@/lib/pagination'
-import { deleteOffer, getMyOffers, setOfferHidden, subscribeToMyOffers } from '@/services/api/offers'
 
 const TITLE_ID = 'my-offers-title'
 
 const hrefTo = (number) => (number > 1 ? `${LINKS.OFFERS_MINE}?page=${number}` : LINKS.OFFERS_MINE)
 
+const { title, description, add, row, loading, empty, guest, candidate, error } = MY_OFFERS_DATA
+
 export default function MyOffers({ page }) {
-	const { user, ready } = useAuth()
-	const [state, setState] = useState({ status: 'loading' })
-	const [version, setVersion] = useState(0)
+	const { user } = useAuth()
 	const isEmployer = user?.role === AUTH_ROLES.employer
-	const { title, description, add, row, empty, guest, candidate, error: errorTexts } = MY_OFFERS_DATA
+	const { status, data, reload, toggleHidden, remove } = useMyOffers(page, isEmployer)
+	const total = isEmployer && status === RESOURCE_STATUS.ready ? data.total : null
 
-	useEffect(() => {
-		if (!isEmployer) return
-		const controller = new AbortController()
+	const renderOffers = () => {
+		if (data.total === 0) return <Notice {...empty} href={LINKS.OFFER_NEW} />
 
-		getMyOffers(page, { signal: controller.signal })
-			.then((data) => setState({ status: 'ready', data }))
-			.catch(() => {
-				if (!controller.signal.aborted) setState({ status: 'error' })
-			})
-
-		return () => controller.abort()
-	}, [isEmployer, page, version])
-
-	useEffect(() => {
-		if (!isEmployer) return
-		return subscribeToMyOffers(() => setVersion((current) => current + 1))
-	}, [isEmployer])
-
-	const reload = () => {
-		setState({ status: 'loading' })
-		setVersion((current) => current + 1)
-	}
-
-	const toggleHidden = async (id, hidden) => {
-		await setOfferHidden(id, hidden)
-		setState((current) =>
-			current.status === 'ready'
-				? {
-						...current,
-						data: {
-							...current.data,
-							items: current.data.items.map((item) => (item.id === id ? { ...item, hidden } : item))
-						}
-					}
-				: current
-		)
-	}
-
-	const remove = async (id) => {
-		await deleteOffer(id)
-		reload()
-	}
-
-	let body
-	if (!ready || (isEmployer && state.status === 'loading')) {
-		body = (
-			<p role='status' className='py-12 text-center text-sm font-medium text-muted'>
-				{MY_OFFERS_DATA.loading}
-			</p>
-		)
-	} else if (!user) {
-		body = <FavoritesNotice {...guest} href={LINKS.LOGIN} />
-	} else if (!isEmployer) {
-		body = <FavoritesNotice {...candidate} href={LINKS.OFFERS} />
-	} else if (state.status === 'error') {
-		body = (
-			<div className='flex flex-col items-center gap-4'>
-				<ResultsEmpty title={errorTexts.title} text={errorTexts.text} />
-				<button
-					type='button'
-					onClick={reload}
-					className='cursor-pointer rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:brightness-110'
-				>
-					{errorTexts.retry}
-				</button>
-			</div>
-		)
-	} else if (state.data.total === 0) {
-		body = <FavoritesNotice {...empty} href={LINKS.OFFER_NEW} />
-	} else {
-		const { items, page: current, totalPages } = state.data
+		const { items, page: current, totalPages } = data
 		const { pages, compactPages, prevHref, nextHref } = buildPagination(current, totalPages, hrefTo)
 
-		body = (
+		return (
 			<>
 				<ul className='flex flex-col gap-3 sm:gap-4'>
 					{items.map((offer) => (
@@ -123,8 +56,6 @@ export default function MyOffers({ page }) {
 			</>
 		)
 	}
-
-	const total = isEmployer && state.status === 'ready' ? state.data.total : null
 
 	return (
 		<section
@@ -162,7 +93,20 @@ export default function MyOffers({ page }) {
 					</Button>
 				)}
 			</header>
-			<div className='mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-3 sm:gap-4'>{body}</div>
+			<div className='mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-3 sm:gap-4'>
+				<RoleGate
+					role={AUTH_ROLES.employer}
+					status={status}
+					onRetry={reload}
+					loading={loading}
+					guest={guest}
+					forbidden={candidate}
+					forbiddenHref={LINKS.OFFERS}
+					error={error}
+				>
+					{renderOffers}
+				</RoleGate>
+			</div>
 		</section>
 	)
 }

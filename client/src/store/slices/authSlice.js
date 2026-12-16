@@ -12,8 +12,13 @@ export const fetchSession = createAsyncThunk(
 			return rejectWithValue(error.message)
 		}
 	},
-	{ condition: (_, { getState }) => getState().auth.status !== REQUEST_STATUS.loading }
+	{
+		condition: (options, { getState }) =>
+			options?.force || getState().auth.status !== REQUEST_STATUS.loading
+	}
 )
+
+const isCurrentRequest = (state, { meta }) => state.requestId === meta.requestId
 
 export const logout = createAsyncThunk('auth/logout', async (_, { rejectWithValue }) => {
 	try {
@@ -25,23 +30,30 @@ export const logout = createAsyncThunk('auth/logout', async (_, { rejectWithValu
 
 const authSlice = createSlice({
 	name: 'auth',
-	initialState: { user: null, status: REQUEST_STATUS.idle },
+	initialState: { user: null, status: REQUEST_STATUS.idle, requestId: null },
 	reducers: {},
 	extraReducers: (builder) => {
 		builder
-			.addCase(fetchSession.pending, (state) => {
+			.addCase(fetchSession.pending, (state, { meta }) => {
 				state.status = REQUEST_STATUS.loading
+				state.requestId = meta.requestId
 			})
-			.addCase(fetchSession.fulfilled, (state, { payload }) => {
+			.addCase(fetchSession.fulfilled, (state, action) => {
+				if (!isCurrentRequest(state, action)) return
 				state.status = REQUEST_STATUS.succeeded
-				state.user = payload
+				state.user = action.payload
+				state.requestId = null
 			})
-			.addCase(fetchSession.rejected, (state) => {
+			.addCase(fetchSession.rejected, (state, action) => {
+				if (!isCurrentRequest(state, action)) return
 				state.status = REQUEST_STATUS.failed
 				state.user = null
+				state.requestId = null
 			})
 			.addCase(logout.fulfilled, (state) => {
+				state.status = REQUEST_STATUS.succeeded
 				state.user = null
+				state.requestId = null
 			})
 	}
 })

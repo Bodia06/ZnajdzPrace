@@ -1,6 +1,6 @@
 import { API_URL } from '@/config'
 import { HTTP_STATUS } from '@/constants'
-import { api, ApiError } from './client'
+import { api, ApiError, bffApi, invalidResponse, parseResponse } from './client'
 import { listen } from './events'
 import {
 	companyOffersSchema,
@@ -11,7 +11,7 @@ import {
 	offerSchema
 } from '@/utils/validation/offers'
 
-const myOffersApi = (path = '', options) => api(`/api/my-offers${path}`, { baseUrl: '', ...options })
+const myOffersApi = (path = '', options) => bffApi(`/api/my-offers${path}`, options)
 
 function parseOfferPayload(payload) {
 	const result = createOfferSchema.safeParse(payload)
@@ -24,14 +24,8 @@ function parseOfferPayload(payload) {
 	return result.data
 }
 
-const invalidResponse = (error) =>
-	new ApiError('Unexpected response from the server', {
-		status: HTTP_STATUS.badGateway,
-		details: error.issues
-	})
-
 function parseList(data) {
-	if (!Array.isArray(data)) throw invalidResponse({ issues: ['Expected an array of offers'] })
+	if (!Array.isArray(data)) throw invalidResponse(['Expected an array of offers'])
 
 	return data.flatMap((item) => {
 		const result = offerListItemSchema.safeParse(item)
@@ -47,26 +41,18 @@ export async function getOffers(options) {
 }
 
 export async function getOffer(id, options) {
-	const result = offerSchema.safeParse(await api(`/offers/${encodeURIComponent(id)}`, options))
-	if (!result.success) throw invalidResponse(result.error)
-
-	return result.data
+	return parseResponse(offerSchema, await api(`/offers/${encodeURIComponent(id)}`, options))
 }
 
 export async function getCompany(id, options) {
-	const result = companySchema.safeParse(await api(`/companies/${encodeURIComponent(id)}`, options))
-	if (!result.success) throw invalidResponse(result.error)
-
-	return result.data
+	return parseResponse(companySchema, await api(`/companies/${encodeURIComponent(id)}`, options))
 }
 
 export async function getCompanyOffers(id, page, options) {
-	const result = companyOffersSchema.safeParse(
+	return parseResponse(
+		companyOffersSchema,
 		await api(`/companies/${encodeURIComponent(id)}/offers?page=${page}`, options)
 	)
-	if (!result.success) throw invalidResponse(result.error)
-
-	return result.data
 }
 
 export const createOffer = (payload) =>
@@ -76,17 +62,11 @@ export const updateOffer = (id, payload) =>
 	myOffersApi(`/${encodeURIComponent(id)}`, { method: 'PUT', body: parseOfferPayload(payload) })
 
 export async function getMyOffers(page, options) {
-	const result = myOffersSchema.safeParse(await myOffersApi(`?page=${page}`, options))
-	if (!result.success) throw invalidResponse(result.error)
-
-	return result.data
+	return parseResponse(myOffersSchema, await myOffersApi(`?page=${page}`, options))
 }
 
 export async function getMyOffer(id, options) {
-	const result = offerSchema.safeParse(await myOffersApi(`/${encodeURIComponent(id)}`, options))
-	if (!result.success) throw invalidResponse(result.error)
-
-	return result.data
+	return parseResponse(offerSchema, await myOffersApi(`/${encodeURIComponent(id)}`, options))
 }
 
 export const setOfferHidden = (id, hidden) =>

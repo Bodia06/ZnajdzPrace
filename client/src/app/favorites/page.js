@@ -1,4 +1,5 @@
 import Favorites from '@/components/features/favorites'
+import PageContainer from '@/components/ui/PageContainer'
 import { FAVORITES_DATA } from '@/constants'
 import { parsePageParam } from '@/lib/pagination'
 import { getOffersPageContent } from '@/services/sources/offers'
@@ -12,8 +13,8 @@ export default async function FavoritesPage({ searchParams }) {
 	const page = parsePageParam(await searchParams, results.pagination.name)
 
 	return (
-		<div className='mx-auto flex max-w-360 flex-col gap-4 px-2 pt-2 pb-14 sm:gap-6 sm:px-6 sm:pt-4 sm:pb-20 xl:px-20'>
+		<PageContainer>
 			<Favorites content={{ favorites: FAVORITES_DATA, results }} page={page} />
-		</div>
+		</PageContainer>
 	)
 }

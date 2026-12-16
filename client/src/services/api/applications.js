@@ -1,24 +1,23 @@
-import { api } from './client'
+import { bffApi } from './client'
+
+const applicationsApi = (path, options) => bffApi(`/api/applications${path}`, options)
+
+const offerPath = (offerId) => `/offer/${encodeURIComponent(offerId)}`
 
 export const getReceivedApplications = (options) =>
-	api('/api/applications/received', { baseUrl: '', cache: 'no-store', ...options })
+	applicationsApi('/received', { cache: 'no-store', ...options })
 
 export const getMyApplications = (options) =>
-	api('/api/applications/mine', { baseUrl: '', cache: 'no-store', ...options })
+	applicationsApi('/mine', { cache: 'no-store', ...options })
 
 export const getApplicationCvUrl = (applicationId) =>
 	`/api/applications/${encodeURIComponent(applicationId)}/cv`
 
 export const getApplicationStatus = (offerId, options) =>
-	api(`/api/applications/offer/${encodeURIComponent(offerId)}/status`, { baseUrl: '', ...options })
+	applicationsApi(`${offerPath(offerId)}/status`, options)
 
 export const applyToOffer = (offerId, file, options) => {
 	const body = new FormData()
 	body.append('file', file)
-	return api(`/api/applications/offer/${encodeURIComponent(offerId)}`, {
-		method: 'POST',
-		body,
-		baseUrl: '',
-		...options
-	})
+	return applicationsApi(offerPath(offerId), { method: 'POST', body, ...options })
 }

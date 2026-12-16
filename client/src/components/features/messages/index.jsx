@@ -3,13 +3,13 @@
 import { useParams } from 'next/navigation'
 import ConversationList from './ConversationList'
 import MessagesThread from './MessagesThread'
-import FavoritesNotice from '@/components/features/favorites/FavoritesNotice'
 import ListPage from '@/components/features/shared/ListPage'
 import LoadingNotice from '@/components/features/shared/LoadingNotice'
+import Notice from '@/components/features/shared/Notice'
 import RetryNotice from '@/components/features/shared/RetryNotice'
 import { useConversations } from '@/components/providers/ConversationsProvider'
 import MailIcon from '@/components/ui/icons/MailIcon'
-import { AUTH_ROLES, LINKS, MESSAGES_DATA } from '@/constants'
+import { AUTH_ROLES, LINKS, MESSAGES_DATA, RESOURCE_STATUS } from '@/constants'
 import useAuth from '@/hooks/auth/useAuth'
 
 const { title, description, loading, guest, error: errorTexts, empty, thread } = MESSAGES_DATA
@@ -24,11 +24,11 @@ export default function Messages() {
 
 	let body
 	let loaded = false
-	if (!ready || (user && status === 'loading')) {
+	if (!ready || (user && status === RESOURCE_STATUS.loading)) {
 		body = <LoadingNotice text={loading} />
 	} else if (!user) {
-		body = <FavoritesNotice {...guest} href={LINKS.LOGIN} />
-	} else if (status === 'error') {
+		body = <Notice {...guest} href={LINKS.LOGIN} />
+	} else if (status === RESOURCE_STATUS.error) {
 		body = <RetryNotice {...errorTexts} retryLabel={errorTexts.retry} onRetry={reload} />
 	} else {
 		loaded = true

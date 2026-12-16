@@ -1,6 +1,6 @@
-import { api } from './client'
+import { bffApi } from './client'
 
-const authApi = (path, options) => api(`/api/auth${path}`, { baseUrl: '', ...options })
+const authApi = (path, options) => bffApi(`/api/auth${path}`, options)
 
 export const loginRequest = (payload) => authApi('/login', { method: 'POST', body: payload })
 

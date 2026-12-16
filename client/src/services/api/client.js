@@ -1,5 +1,5 @@
 import { API_URL } from '@/config'
-import { API_TIMEOUT_MS } from '@/constants'
+import { API_TIMEOUT_MS, HTTP_STATUS } from '@/constants'
 
 export class ApiError extends Error {
 	constructor(message, { status = 0, details } = {}) {
@@ -15,6 +15,18 @@ export class ApiError extends Error {
 }
 
 const readJson = (res) => res.json().catch(() => null)
+
+export const invalidResponse = (details) =>
+	new ApiError('Unexpected response from the server', { status: HTTP_STATUS.badGateway, details })
+
+export function parseResponse(schema, data) {
+	const result = schema.safeParse(data)
+	if (!result.success) throw invalidResponse(result.error.issues)
+
+	return result.data
+}
+
+export const bffApi = (path, options) => api(path, { baseUrl: '', ...options })
 
 export async function api(
 	path,

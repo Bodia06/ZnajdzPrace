@@ -1,5 +1,6 @@
 import Company from '@/components/features/company'
 import NotFound from '@/components/features/not-found'
+import PageContainer from '@/components/ui/PageContainer'
 import { COMPANY_DATA, HTTP_STATUS, LINKS } from '@/constants'
 import { parsePageParam } from '@/lib/pagination'
 import { getCompany, getCompanyOffers } from '@/services/api/offers'
@@ -30,7 +31,7 @@ export default async function CompanyPage({ params, searchParams }) {
 	const pageHref = (number) => (number === 1 ? base : `${base}?page=${number}`)
 
 	return (
-		<div className='mx-auto flex max-w-360 flex-col gap-4 px-2 pt-2 pb-14 sm:gap-6 sm:px-6 sm:pt-4 sm:pb-20 xl:px-20'>
+		<PageContainer>
 			<Company
 				company={company}
 				offers={offers}
@@ -38,6 +39,6 @@ export default async function CompanyPage({ params, searchParams }) {
 				pageHref={pageHref}
 				retryHref={page === 1 ? base : `${base}?page=${page}`}
 			/>
-		</div>
+		</PageContainer>
 	)
 }

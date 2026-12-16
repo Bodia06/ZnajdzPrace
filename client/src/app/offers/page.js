@@ -2,6 +2,7 @@ import OffersFilter from '@/components/features/offers/OffersFilter'
 import OffersResultsLoader from '@/components/features/offers/OffersResults/OffersResultsLoader'
 import OffersCityProvider from '@/components/features/offers/shared/OffersCityProvider'
 import OffersTitle from '@/components/features/offers/OffersTitle'
+import PageContainer from '@/components/ui/PageContainer'
 import { getOffersPageContent } from '@/services/sources/offers'
 import { parseOffersParams } from '@/lib/offersParams'
 
@@ -15,7 +16,7 @@ export default async function OffersPage({ searchParams }) {
 
 	return (
 		<OffersCityProvider key={search.city} initialCity={search.city}>
-			<div className='mx-auto flex max-w-360 flex-col gap-4 px-2 pt-2 pb-14 sm:gap-6 sm:px-6 sm:pt-4 sm:pb-20 lg:gap-8 xl:px-20'>
+			<PageContainer className='lg:gap-8'>
 				<OffersTitle key={JSON.stringify(search)} data={content.header} initial={search} />
 				<div className='grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-8'>
 					<OffersFilter
@@ -31,7 +32,7 @@ export default async function OffersPage({ searchParams }) {
 						page={page}
 					/>
 				</div>
-			</div>
+			</PageContainer>
 		</OffersCityProvider>
 	)
 }

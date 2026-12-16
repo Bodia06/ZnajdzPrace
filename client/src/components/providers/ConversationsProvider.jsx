@@ -1,10 +1,11 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { RESOURCE_STATUS } from '@/constants'
 import useAuth from '@/hooks/auth/useAuth'
 import { getConversations, subscribeToConversations } from '@/services/api/conversations'
 
-const INITIAL = { userId: null, status: 'loading', items: [] }
+const INITIAL = { userId: null, status: RESOURCE_STATUS.loading, items: [] }
 
 const ConversationsContext = createContext({ ...INITIAL, unreadTotal: 0, version: 0, reload: () => {} })
 
@@ -28,13 +29,13 @@ export default function ConversationsProvider({ children }) {
 		const controller = new AbortController()
 
 		getConversations({ signal: controller.signal })
-			.then((items) => setState({ userId, status: 'ready', items }))
+			.then((items) => setState({ userId, status: RESOURCE_STATUS.ready, items }))
 			.catch(() => {
 				if (controller.signal.aborted) return
 				setState((current) =>
-					current.userId === userId && current.status === 'ready'
+					current.userId === userId && current.status === RESOURCE_STATUS.ready
 						? current
-						: { userId, status: 'error', items: [] }
+						: { userId, status: RESOURCE_STATUS.error, items: [] }
 				)
 			})
 

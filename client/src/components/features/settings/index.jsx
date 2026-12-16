@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import CompanyProfileForm from './CompanyProfileForm'
 import DeleteAccount from './DeleteAccount'
 import EmailForm from './EmailForm'
@@ -8,14 +8,16 @@ import PasswordForm from './PasswordForm'
 import ProfileForm from './ProfileForm'
 import SettingsHeader from './SettingsHeader'
 import SettingsNav from './SettingsNav'
-import ResultsEmpty from '@/components/features/offers/OffersResults/ResultsEmpty'
+import LoadingNotice from '@/components/features/shared/LoadingNotice'
+import RetryNotice from '@/components/features/shared/RetryNotice'
 import AlertIcon from '@/components/ui/icons/AlertIcon'
 import BuildingIcon from '@/components/ui/icons/BuildingIcon'
 import LockIcon from '@/components/ui/icons/LockIcon'
 import MailIcon from '@/components/ui/icons/MailIcon'
 import UserIcon from '@/components/ui/icons/UserIcon'
-import { AUTH_ROLES, SETTINGS_DATA, SETTINGS_IDS } from '@/constants'
+import { AUTH_ROLES, RESOURCE_STATUS, SETTINGS_DATA, SETTINGS_IDS } from '@/constants'
 import useAuth from '@/hooks/auth/useAuth'
+import useRemoteResource from '@/hooks/common/useRemoteResource'
 import { getAccount } from '@/services/api/account'
 
 const TITLE_ID = 'settings-title'
@@ -36,55 +38,20 @@ function navItems(isEmployer) {
 export default function Settings() {
 	const { user, ready } = useAuth()
 	const userId = user?.id
-	const [state, setState] = useState({ status: 'loading' })
-	const [version, setVersion] = useState(0)
 	const [active, setActive] = useState(SETTINGS_IDS.profile)
+	const load = useCallback((options) => (userId ? getAccount(options) : null), [userId])
+	const { status, data: account, reload, update } = useRemoteResource(load, Boolean(userId))
 
-	useEffect(() => {
-		if (!userId) return
-		const controller = new AbortController()
+	const merge = (patch) => update((current) => ({ ...current, ...patch }))
 
-		getAccount({ signal: controller.signal })
-			.then((account) => setState({ status: 'ready', account }))
-			.catch(() => {
-				if (!controller.signal.aborted) setState({ status: 'error' })
-			})
-
-		return () => controller.abort()
-	}, [userId, version])
-
-	const reload = () => {
-		setState({ status: 'loading' })
-		setVersion((current) => current + 1)
-	}
-
-	const merge = (patch) =>
-		setState((current) =>
-			current.status === 'ready' ? { ...current, account: { ...current.account, ...patch } } : current
-		)
-
-	const account = state.status === 'ready' ? state.account : null
 	const isEmployer = account?.role === AUTH_ROLES.employer
 
 	let body
-	if (!ready || !userId || state.status === 'loading') {
+	if (!ready || !userId || status === RESOURCE_STATUS.loading) {
+		body = <LoadingNotice text={SETTINGS_DATA.loading} />
+	} else if (status === RESOURCE_STATUS.error) {
 		body = (
-			<p role='status' className='py-12 text-center text-sm font-medium text-muted'>
-				{SETTINGS_DATA.loading}
-			</p>
-		)
-	} else if (state.status === 'error') {
-		body = (
-			<div className='flex flex-col items-center gap-4'>
-				<ResultsEmpty title={SETTINGS_DATA.error.title} text={SETTINGS_DATA.error.text} />
-				<button
-					type='button'
-					onClick={reload}
-					className='cursor-pointer rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:brightness-110'
-				>
-					{SETTINGS_DATA.error.retry}
-				</button>
-			</div>
+			<RetryNotice {...SETTINGS_DATA.error} retryLabel={SETTINGS_DATA.error.retry} onRetry={reload} />
 		)
 	} else {
 		body = (

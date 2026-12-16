@@ -16,6 +16,8 @@ export * from './home/faq'
 
 export * from './not-found/content'
 
+export * from './contact/content'
+
 export * from './auth/modes'
 export * from './auth/ids'
 export * from './auth/forms'

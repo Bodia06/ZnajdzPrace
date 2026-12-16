@@ -2,8 +2,9 @@
 
 import { useMemo } from 'react'
 import FavoritesBanner from './FavoritesBanner'
-import FavoritesNotice from './FavoritesNotice'
-import ResultsEmpty from '@/components/features/offers/OffersResults/ResultsEmpty'
+import LoadingNotice from '@/components/features/shared/LoadingNotice'
+import Notice from '@/components/features/shared/Notice'
+import RetryNotice from '@/components/features/shared/RetryNotice'
 import ResultsList from '@/components/features/offers/OffersResults/ResultsList'
 import Pagination from '@/components/ui/Pagination'
 import { LINKS } from '@/constants'
@@ -35,30 +36,15 @@ export default function Favorites({ content, page: requestedPage }) {
 
 	let body
 	if (waiting) {
-		body = (
-			<p role='status' className='py-12 text-center text-sm font-medium text-muted'>
-				{favorites.loading}
-			</p>
-		)
+		body = <LoadingNotice text={favorites.loading} />
 	} else if (!user) {
-		body = <FavoritesNotice {...favorites.guest} href={LINKS.LOGIN} />
+		body = <Notice {...favorites.guest} href={LINKS.LOGIN} />
 	} else if (!canFavorite) {
-		body = <FavoritesNotice {...favorites.employer} href={LINKS.OFFERS} />
+		body = <Notice {...favorites.employer} href={LINKS.OFFERS} />
 	} else if (error) {
-		body = (
-			<div className='flex flex-col items-center gap-4'>
-				<ResultsEmpty title={results.error.title} text={results.error.text} />
-				<button
-					type='button'
-					onClick={reload}
-					className='cursor-pointer rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:brightness-110'
-				>
-					{results.error.retry}
-				</button>
-			</div>
-		)
+		body = <RetryNotice {...results.error} retryLabel={results.error.retry} onRetry={reload} />
 	} else if (saved.length === 0) {
-		body = <FavoritesNotice {...favorites.empty} href={LINKS.OFFERS} />
+		body = <Notice {...favorites.empty} href={LINKS.OFFERS} />
 	} else {
 		const { pageSize, name } = results.pagination
 		const { page, totalPages, items, filler } = paginate(saved, requestedPage, pageSize)

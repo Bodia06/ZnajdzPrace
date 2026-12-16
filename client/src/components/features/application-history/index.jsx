@@ -3,38 +3,22 @@
 import { useState } from 'react'
 import HistoryStats from './HistoryStats'
 import HistoryTimeline from './HistoryTimeline'
-import FavoritesNotice from '@/components/features/favorites/FavoritesNotice'
 import ListPage from '@/components/features/shared/ListPage'
-import LoadingNotice from '@/components/features/shared/LoadingNotice'
-import RetryNotice from '@/components/features/shared/RetryNotice'
+import Notice from '@/components/features/shared/Notice'
+import RoleGate from '@/components/features/shared/RoleGate'
 import { APPLICATION_HISTORY_DATA, AUTH_ROLES, LINKS } from '@/constants'
 import useAuth from '@/hooks/auth/useAuth'
 import useRemoteResource from '@/hooks/common/useRemoteResource'
 import { getMyApplications } from '@/services/api/applications'
 
-const { title, description, loading, empty, guest, employer, error: errorTexts } = APPLICATION_HISTORY_DATA
+const { title, description, loading, empty, guest, employer, error } = APPLICATION_HISTORY_DATA
 
 export default function ApplicationHistory({ page = 1 }) {
-	const { user, ready } = useAuth()
+	const { user } = useAuth()
 	const isCandidate = user?.role === AUTH_ROLES.candidate
 	const { status, data, reload } = useRemoteResource(getMyApplications, isCandidate)
 	const [now] = useState(() => Date.now())
 	const hasData = Boolean(data?.length)
-
-	let body
-	if (!ready || (isCandidate && status === 'loading')) {
-		body = <LoadingNotice text={loading} />
-	} else if (!user) {
-		body = <FavoritesNotice {...guest} href={LINKS.LOGIN} />
-	} else if (!isCandidate) {
-		body = <FavoritesNotice {...employer} href={LINKS.APPLICATIONS} />
-	} else if (status === 'error') {
-		body = <RetryNotice {...errorTexts} retryLabel={errorTexts.retry} onRetry={reload} />
-	} else if (!hasData) {
-		body = <FavoritesNotice {...empty} href={LINKS.OFFERS} />
-	} else {
-		body = <HistoryTimeline applications={data} page={page} now={now} />
-	}
 
 	const stats = hasData ? (
 		<HistoryStats total={data.length} available={data.filter((application) => application.available).length} />
@@ -42,7 +26,24 @@ export default function ApplicationHistory({ page = 1 }) {
 
 	return (
 		<ListPage titleId='application-history-title' title={title} description={description} stats={stats}>
-			{body}
+			<RoleGate
+				role={AUTH_ROLES.candidate}
+				status={status}
+				onRetry={reload}
+				loading={loading}
+				guest={guest}
+				forbidden={employer}
+				forbiddenHref={LINKS.APPLICATIONS}
+				error={error}
+			>
+				{() =>
+					hasData ? (
+						<HistoryTimeline applications={data} page={page} now={now} />
+					) : (
+						<Notice {...empty} href={LINKS.OFFERS} />
+					)
+				}
+			</RoleGate>
 		</ListPage>
 	)
 }

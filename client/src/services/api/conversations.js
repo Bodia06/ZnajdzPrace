@@ -1,4 +1,4 @@
-import { api } from './client'
+import { bffApi } from './client'
 import { API_URL } from '@/config'
 
 const SOCKET_URL = `${API_URL.replace(/\/+$/, '').replace(/^http/, 'ws')}/conversations/socket`
@@ -6,7 +6,7 @@ const MIN_RETRY_MS = 1000
 const MAX_RETRY_MS = 15_000
 
 const conversationsApi = (path = '', options) =>
-	api(`/api/conversations${path}`, { baseUrl: '', cache: 'no-store', ...options })
+	bffApi(`/api/conversations${path}`, { cache: 'no-store', ...options })
 
 const conversationPath = (id) => `/${encodeURIComponent(id)}`
 

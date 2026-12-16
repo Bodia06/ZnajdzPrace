@@ -1,14 +1,11 @@
-import { HTTP_STATUS } from '@/constants'
-import { api, ApiError } from './client'
+import { bffApi, invalidResponse } from './client'
 import { listen } from './events'
 
-const favoritesApi = (path = '', options) => api(`/api/favorites${path}`, { baseUrl: '', ...options })
+const favoritesApi = (path = '', options) => bffApi(`/api/favorites${path}`, options)
 
 export async function getFavoriteIds() {
 	const data = await favoritesApi()
-	if (!Array.isArray(data)) {
-		throw new ApiError('Unexpected response from the server', { status: HTTP_STATUS.badGateway })
-	}
+	if (!Array.isArray(data)) throw invalidResponse()
 
 	return data.filter((id) => typeof id === 'string')
 }

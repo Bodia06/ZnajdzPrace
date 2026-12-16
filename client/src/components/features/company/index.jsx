@@ -1,6 +1,6 @@
 import CompanyAbout from './CompanyAbout'
 import CompanyBanner from './CompanyBanner'
-import FavoritesNotice from '@/components/features/favorites/FavoritesNotice'
+import Notice from '@/components/features/shared/Notice'
 import ResultsEmpty from '@/components/features/offers/OffersResults/ResultsEmpty'
 import ResultsList from '@/components/features/offers/OffersResults/ResultsList'
 import Pagination from '@/components/ui/Pagination'
@@ -29,7 +29,7 @@ export default function Company({ company, offers, labels, pageHref, retryHref }
 			</div>
 		)
 	} else if (items.length === 0) {
-		body = <FavoritesNotice {...labels.empty} href={LINKS.OFFERS} />
+		body = <Notice {...labels.empty} href={LINKS.OFFERS} />
 	} else {
 		body = (
 			<>
