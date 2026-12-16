@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { and, desc, eq, or } from 'drizzle-orm'
 import { Hono } from 'hono'
-import { bodyLimit } from 'hono/body-limit'
 import { describeRoute, validator } from 'hono-openapi'
 import { z } from 'zod'
 import { requireAllowedOrigin } from '../auth/origin.js'
@@ -9,16 +8,12 @@ import { requireUser, type AuthEnv } from '../auth/require-role.js'
 import { db } from '../db/index.js'
 import { applications, offers, users } from '../db/schema.js'
 import { deleteObject, getObject, putObject } from '../storage/s3.js'
+import { cvBodyLimit, readCvFile } from '../uploads/cv-file.js'
 
 export const applicationsRoutes = new Hono<AuthEnv>()
 
 applicationsRoutes.use('*', requireAllowedOrigin, requireUser)
 
-const MAX_CV_BYTES = 5 * 1024 * 1024
-const cvBodyLimit = bodyLimit({
-	maxSize: MAX_CV_BYTES + 64 * 1024,
-	onError: (c) => c.json({ error: 'CV is too large' }, 413)
-})
 const applicationParamsSchema = z.object({ id: z.uuid() })
 
 applicationsRoutes.get(
@@ -65,18 +60,13 @@ applicationsRoutes.post(
 	async (c) => {
 		if (c.get('role') !== 'candidate') return c.json({ error: 'Only candidates can apply' }, 403)
 		const form = await c.req.parseBody().catch(() => null)
-		const file = form?.file
-		if (!(file instanceof File)) return c.json({ error: 'CV file is required' }, 400)
-		if (file.size > MAX_CV_BYTES) return c.json({ error: 'CV is too large' }, 413)
-		const bytes = new Uint8Array(await file.arrayBuffer())
-		if (bytes.length < 5 || ![0x25, 0x50, 0x44, 0x46, 0x2d].every((byte, i) => bytes[i] === byte)) {
-			return c.json({ error: 'CV must be a PDF' }, 415)
-		}
+		const cv = await readCvFile(form?.file)
+		if (!cv.ok) return c.json({ error: cv.error }, cv.status)
 
 		const candidateId = c.get('userId')
 		const offerId = c.req.valid('param').id
 		const cvKey = `cvs/${candidateId}/${randomUUID()}.pdf`
-		await putObject(cvKey, bytes, 'application/pdf')
+		await putObject(cvKey, cv.bytes, 'application/pdf')
 		try {
 			const application = await db.transaction(async (tx) => {
 				const [offer] = await tx.select({ id: offers.id, ownerId: offers.ownerId, title: offers.title, company: offers.company })

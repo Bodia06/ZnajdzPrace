@@ -17,7 +17,7 @@ export const FAQ_DATA = {
 			id: 'analysis',
 			question: 'Jak działa analiza CV z AI?',
 			answer:
-				'Wgrywasz CV w formacie PDF lub DOCX, a AI ocenia je w kilku kategoriach i podpowiada konkretne poprawki. Możesz też porównać CV z wybraną ofertą.'
+				'Po zalogowaniu wgrywasz CV w formacie PDF (do 5 MB), a AI wystawia ocenę ogólną, wskazuje mocne strony i podpowiada konkretne poprawki.'
 		},
 		{
 			id: 'chat',

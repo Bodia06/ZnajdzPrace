@@ -7,6 +7,7 @@ const SERVER_COOKIE = '__Host-session'
 const LOCAL_COOKIE = 'session'
 
 const ACCESS = [
+	{ pattern: /^\/analysis-cv\/?$/, role: AUTH_ROLES.candidate },
 	{ pattern: /^\/favorites\/?$/, role: AUTH_ROLES.candidate },
 	{ pattern: /^\/applications\/?$/, role: AUTH_ROLES.employer },
 	{ pattern: /^\/my-applications\/?$/, role: AUTH_ROLES.candidate },
@@ -46,5 +47,5 @@ export async function proxy(request) {
 }
 
 export const config = {
-	matcher: ['/favorites', '/applications', '/my-applications', '/offers/mine', '/offers/new', '/offers/:id/edit', '/settings']
+	matcher: ['/analysis-cv', '/favorites', '/applications', '/my-applications', '/offers/mine', '/offers/new', '/offers/:id/edit', '/settings']
 }

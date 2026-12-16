@@ -22,4 +22,5 @@ function requireRole(role: AuthRole | null, forbiddenMessage: string) {
 
 export const requireCandidate = requireRole('candidate', 'Only candidates can save offers')
 export const requireEmployer = requireRole('employer', 'Only employers can manage offers')
+export const requireCvAnalyst = requireRole('candidate', 'Only candidates can analyze a CV')
 export const requireUser = requireRole(null, '')

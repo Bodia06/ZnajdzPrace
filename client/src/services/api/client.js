@@ -16,8 +16,11 @@ export class ApiError extends Error {
 
 const readJson = (res) => res.json().catch(() => null)
 
-export async function api(path, { method = 'GET', body, headers, signal, baseUrl = API_URL, ...options } = {}) {
-	const timeout = AbortSignal.timeout(API_TIMEOUT_MS)
+export async function api(
+	path,
+	{ method = 'GET', body, headers, signal, baseUrl = API_URL, timeoutMs = API_TIMEOUT_MS, ...options } = {}
+) {
+	const timeout = AbortSignal.timeout(timeoutMs)
 	const isForm = body instanceof FormData
 	let res
 

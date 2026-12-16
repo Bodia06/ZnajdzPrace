@@ -32,7 +32,7 @@ export default function OfferDetails({ offer, similar, content }) {
 					)}
 					<OfferDetailsApply offerId={offer.id} labels={content.apply} />
 						<OfferDetailsRecruitment steps={offer.recruitment} labels={content.recruitment} />
-					<OfferDetailsAiMatch labels={content.aiMatch} />
+					<OfferDetailsAiMatch offerId={offer.id} labels={content.aiMatch} />
 					<OfferDetailsSimilar offers={similar} labels={content.similar} />
 				</aside>
 			</div>
