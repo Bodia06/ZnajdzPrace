@@ -61,7 +61,12 @@ export const offers = pgTable('offers', {
 	skills: jsonb().$type<OfferSkill[]>().notNull().default([]),
 	hidden: boolean().notNull().default(false),
 	createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
-}, (table) => [index('offers_owner_created_idx').on(table.ownerId, table.createdAt)])
+}, (table) => [
+	index('offers_owner_created_idx').on(table.ownerId, table.createdAt),
+	index('offers_visible_created_idx')
+		.on(table.createdAt, table.id)
+		.where(sql`${table.hidden} = false`)
+])
 
 export const applications = pgTable(
 	'applications',
@@ -122,6 +127,7 @@ export const favorites = pgTable(
 	},
 	(table) => [
 		primaryKey({ columns: [table.userId, table.offerId] }),
-		index('favorites_user_created_idx').on(table.userId, table.createdAt)
+		index('favorites_user_created_idx').on(table.userId, table.createdAt),
+		index('favorites_offer_idx').on(table.offerId)
 	]
 )

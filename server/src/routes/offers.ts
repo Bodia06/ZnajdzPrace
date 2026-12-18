@@ -1,26 +1,38 @@
-import { and, desc, eq } from 'drizzle-orm'
+import { and, desc, eq, ne } from 'drizzle-orm'
 import { Hono } from 'hono'
+import { compress } from 'hono/compress'
+import { etag } from 'hono/etag'
 import { streamSSE } from 'hono/streaming'
 import { describeRoute, validator } from 'hono-openapi'
 import { db } from '../db/index.js'
 import { offers, users } from '../db/schema.js'
 import { events, OFFERS_CHANGED } from '../events.js'
-import { offerParamsSchema } from '../schemas/offers.js'
+import { offerParamsSchema, offersListQuerySchema } from '../schemas/offers.js'
 import { logoUrl } from '../storage/logo-url.js'
 
 export const offersRoutes = new Hono()
 
 offersRoutes.get(
 	'/',
+	compress(),
+	etag(),
 	describeRoute({
 		summary: 'List job offers',
+		description:
+			'Optional `limit` (1-100) caps the result size and `exclude` skips one offer id, e.g. to list similar offers. Supports ETag revalidation.',
 		responses: {
 			200: { description: 'Visible offers, newest first. Returns an empty array when no offers exist.' },
 			500: { description: 'Could not read offers from the database.' }
 		}
 	}),
+	validator('query', offersListQuerySchema),
 	async (c) => {
-		const result = await db
+		const { limit, exclude } = c.req.valid('query')
+		const visible = exclude
+			? and(eq(offers.hidden, false), ne(offers.id, exclude))
+			: eq(offers.hidden, false)
+
+		const query = db
 			.select({
 				id: offers.id,
 				title: offers.title,
@@ -36,9 +48,13 @@ offersRoutes.get(
 				createdAt: offers.createdAt
 			})
 			.from(offers)
-			.where(eq(offers.hidden, false))
+			.where(visible)
 			.orderBy(desc(offers.createdAt), desc(offers.id))
+			.$dynamic()
 
+		const result = await (limit === undefined ? query : query.limit(limit))
+
+		c.header('Cache-Control', 'no-cache')
 		return c.json(result)
 	}
 )

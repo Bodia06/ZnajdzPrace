@@ -40,6 +40,12 @@ export async function getOffers(options) {
 	return parseList(await api('/offers', options))
 }
 
+export async function getSimilarOffers(id, limit, options) {
+	const query = new URLSearchParams({ limit: String(limit), exclude: id })
+
+	return parseList(await api(`/offers?${query}`, options))
+}
+
 export async function getOffer(id, options) {
 	return parseResponse(offerSchema, await api(`/offers/${encodeURIComponent(id)}`, options))
 }

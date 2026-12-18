@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { REQUEST_STATUS } from '@/constants'
 import { toOffers } from '@/services/sources/offersAdapter'
@@ -13,26 +13,41 @@ import {
 	selectOffersStatus
 } from '@/store/slices/offersSlice'
 
-export default function useOffers() {
+export default function useOffers(initialItems) {
 	const dispatch = useDispatch()
-	const items = useSelector(selectOffers)
+	const storeItems = useSelector(selectOffers)
 	const status = useSelector(selectOffersStatus)
-	const error = useSelector(selectOffersError)
+	const storeError = useSelector(selectOffersError)
 	const loaded = useSelector(selectOffersLoaded)
+	const hasInitial = initialItems !== undefined
+	const [live, setLive] = useState(false)
+
+	const items = hasInitial && !live ? initialItems : storeItems
+	const error = hasInitial && !live ? null : storeError
 	const offers = useMemo(() => toOffers(items), [items])
 
-	useEffect(() => {
-		dispatch(fetchOffers())
-	}, [dispatch])
+	const refresh = () =>
+		dispatch(fetchOffers()).then((action) => {
+			if (fetchOffers.fulfilled.match(action)) setLive(true)
+		})
 
 	useEffect(() => {
-		return subscribeToOffers(() => dispatch(fetchOffers()))
+		if (!hasInitial) dispatch(fetchOffers())
+	}, [dispatch, hasInitial])
+
+	useEffect(() => {
+		return subscribeToOffers(() => {
+			dispatch(fetchOffers()).then((action) => {
+				if (fetchOffers.fulfilled.match(action)) setLive(true)
+			})
+		})
 	}, [dispatch])
 
 	return {
 		offers,
 		error,
-		isLoading: !loaded && (status === REQUEST_STATUS.idle || status === REQUEST_STATUS.loading),
-		reload: () => dispatch(fetchOffers())
+		isLoading:
+			!hasInitial && !loaded && (status === REQUEST_STATUS.idle || status === REQUEST_STATUS.loading),
+		reload: refresh
 	}
 }

@@ -31,6 +31,11 @@ Użycie: ./dev.sh <komenda>
 EOF
 }
 
+compose() {
+	[ -f "$SERVER/.env" ] || fail "Brak server/.env (potrzebne POSTGRES_*). Skopiuj server/.env.example."
+	(cd "$ROOT" && docker compose --env-file "$SERVER/.env" "$@")
+}
+
 require() {
 	command -v "$1" >/dev/null 2>&1 || fail "Brak programu: $1"
 }
@@ -65,10 +70,8 @@ install_deps() {
 }
 
 start_infra() {
-	info "Postgres (server/compose.yaml)"
-	(cd "$SERVER" && docker compose up -d --wait db)
-	info "SeaweedFS S3 (docker-compose.yml)"
-	(cd "$ROOT" && docker compose up -d seaweedfs)
+	info "Postgres + SeaweedFS S3 (docker-compose.yml)"
+	compose up -d --wait
 }
 
 wait_for_s3() {
@@ -132,21 +135,18 @@ case "$cmd" in
 		;;
 	status)
 		require docker
-		(cd "$SERVER" && docker compose ps)
-		(cd "$ROOT" && docker compose ps)
+		compose ps
 		;;
 	stop)
 		require docker
-		(cd "$ROOT" && docker compose stop)
-		(cd "$SERVER" && docker compose stop)
+		compose stop
 		;;
 	reset)
 		require docker
 		warn "To usunie dane bazy i wszystkie logo."
 		read -r -p "Wpisz 'tak', aby kontynuować: " answer
 		[ "$answer" = "tak" ] || fail "Przerwano."
-		(cd "$ROOT" && docker compose down -v)
-		(cd "$SERVER" && docker compose down -v)
+		compose down -v
 		;;
 	clean)
 		rm -rf "$CLIENT/.next"

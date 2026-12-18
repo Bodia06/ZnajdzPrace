@@ -3,7 +3,7 @@ import NotFound from '@/components/features/not-found'
 import OfferDetails from '@/components/features/offer-details'
 import { toOffer, toOffers } from '@/services/sources/offersAdapter'
 import { getOfferPageContent } from '@/services/sources/offers'
-import { getOffer, getOffers } from '@/services/api/offers'
+import { getOffer, getSimilarOffers } from '@/services/api/offers'
 
 export default async function OfferPage({ params }) {
 	const { id } = await params
@@ -13,14 +13,12 @@ export default async function OfferPage({ params }) {
 				return null
 			throw error
 		}),
-		getOffers({ cache: 'no-store' }).catch(() => [])
+		getSimilarOffers(id, OFFERS_SIMILAR_LIMIT, { cache: 'no-store' }).catch(() => [])
 	])
 
 	if (!offer) return <NotFound />
 
 	const similar = toOffers(list)
-		.filter((item) => item.id !== id)
-		.slice(0, OFFERS_SIMILAR_LIMIT)
 
 	return <OfferDetails offer={toOffer(offer)} similar={similar} content={getOfferPageContent()} />
 }

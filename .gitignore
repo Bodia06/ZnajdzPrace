@@ -54,6 +54,9 @@ pids/
 # ── Deploy ───────────────────────────────────
 .vercel
 
+# ── Claude Code (personal settings) ──────────
+.claude/settings.local.json
+
 # ── Editors & IDE ────────────────────────────
 .idea/
 .vscode/*

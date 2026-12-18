@@ -4,8 +4,8 @@ import OffersResults from './index'
 import ResultsEmpty from './ResultsEmpty'
 import useOffers from '@/hooks/offers/useOffers'
 
-export default function OffersResultsLoader({ content, ...props }) {
-	const { offers, error, isLoading, reload } = useOffers()
+export default function OffersResultsLoader({ content, initialOffers, ...props }) {
+	const { offers, error, isLoading, reload } = useOffers(initialOffers)
 
 	if (error) {
 		return (
