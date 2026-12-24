@@ -4,7 +4,7 @@ export const FAQ_DATA = {
 	badge: 'FAQ',
 	title: 'Częste pytania',
 	description:
-		'Nie ma tu Twojego pytania? Napisz do nas – odpowiemy w ciągu jednego dnia roboczego.',
+		'Chcesz wiedzieć więcej o projekcie?',
 	button: { title: 'Kontakt', link: LINKS.CONTACT },
 	items: [
 		{
