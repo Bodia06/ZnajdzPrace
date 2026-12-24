@@ -38,5 +38,5 @@ export const FOOTER_DATA = {
 		{ id: 'privacy', name: 'Polityka prywatności', link: LINKS.PRIVACY },
 		{ id: 'terms', name: 'Regulamin', link: LINKS.TERMS }
 	],
-	rights: 'Wszelkie prawa zastrzeżone.'
+	rights: 'Projekt demonstracyjny – firmy i oferty są fikcyjne.'
 }
