@@ -3,7 +3,6 @@ import AuthSwitch from './fields/AuthSwitch'
 import FormAlert from './fields/FormAlert'
 import PasswordField from './fields/PasswordField'
 import CheckField from './fields/CheckField'
-import Link from 'next/link'
 import MailIcon from '@/components/ui/icons/MailIcon'
 import { AUTH_IDS } from '@/constants'
 import { useLoginForm } from '@/hooks'
@@ -42,14 +41,6 @@ export default function LoginForm({ texts, onSwitch }) {
 				texts={texts.password}
 				showLabel={texts.password.show}
 				hideLabel={texts.password.hide}
-				labelAside={
-					<Link
-						href={texts.password.forgot.link}
-						className='font-bold text-primary hover:underline'
-					>
-						{texts.password.forgot.label}
-					</Link>
-				}
 				value={values.password}
 				onChange={(e) => setValue('password')(e.target.value)}
 				invalid={invalid}

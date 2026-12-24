@@ -38,7 +38,6 @@ export const AUTH_DATA = {
 			label: 'Hasło',
 			placeholder: 'Twoje hasło',
 			autoComplete: 'current-password',
-			forgot: { label: 'Nie pamiętasz?', link: LINKS.LOGIN },
 			show: 'Pokaż hasło',
 			hide: 'Ukryj hasło'
 		},
